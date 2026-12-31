@@ -1,0 +1,266 @@
+# Start-Deck — Greetings-draft.md
+
+*Reviewed for anything offensive on 2026-12-31: removed lines that tease a group, mention religion, age, health or sleep, copy a comic or game line verbatim, or contradict the app (for example the dark-mode line, now that there is a Light theme). Supporting document for `Docs/Design-v2.md` section 7b.2 (P-v2-08) and TASK-023. **Draft for the owner to prune, edit and approve.** One random line is shown on each page load (never the same one twice in a row on a computer).*
+
+**Rules the list follows:** plain text, at most 70 characters, no duplicates, no HTML; gentle IT, developer, homelab and office-life humour; nothing about people, politics, religion, appearance or health; no swearing; no jokes that blame users; no verbatim lines from comics, films, songs or games (these are original riffs on long-running IT culture and well-known adages and laws, not quotations); brand names avoided. Delete anything you don't like; the app only needs the lines to be in the list. A line starting with `- ` is one greeting.
+
+## Network and DNS
+- It's always DNS.
+- It was DNS. It's always DNS.
+- There's no place like 127.0.0.1.
+- Have you tried turning it off and on again?
+- Wi-Fi is just a rumour until the router agrees.
+- Ping is a love language. Pong is a lifestyle.
+- The network is fine. The network is always fine.
+- Request timed out. Try believing in yourself.
+- Subnetting: counting in your head and being wrong.
+- Cable management is a lifestyle, not a task.
+- Somewhere, someone is plugging the cable back in.
+- Latency is just the internet taking a deep breath.
+- Packet loss: when the internet ghosts you.
+- The cloud is just someone else's computer.
+- Localhost is where the heart is.
+- IPv6: the future, arriving shortly since forever.
+- Have you checked the cable? Check the cable.
+- Nothing is down until somebody notices.
+- DHCP gave you a lease. Treat it with respect.
+- The firewall says no. The firewall is correct.
+- Port forwarding: handle with care.
+- Reverse proxy: because direct is scary.
+- Zero trust, full coffee.
+- Subnet sorted. VLAN confident.
+- Dial-up modem: the sound of patience.
+
+## Developer classics
+- It works on my machine.
+- Works on my machine. Ship the machine.
+- 99 little bugs in the code. Fix one: 117 little bugs.
+- Hello, World.
+- Hard problems: naming, caching and off-by-one errors.
+- Tabs or spaces? Choose wisely. Everyone is watching.
+- How do you exit vim? Slowly, and with regret.
+- Regex: now you have two problems.
+- It's not a bug, it's a feature.
+- It's not a bug, it's undocumented behaviour.
+- Turns out it was a typo. It's always a typo.
+- Off by one. Or two. Or one.
+- Copy, paste, repeat.
+- Commit early. Commit often. Commit message: "fix".
+- Git blame says it was me. Past me is a menace.
+- Merge conflicts: the group project of code.
+- "I'll refactor it later." Famous last words.
+- Temporary fix, now six years old.
+- Legacy code: if it works, don't breathe on it.
+- Don't touch it. It works. Nobody knows why.
+- Comments: love letters to your future self.
+- The code is self-documenting. The code is also on fire.
+- Debugging: being the detective in a crime you committed.
+- Rubber duck on duty. Explain it to the duck.
+- Hours of debugging can save minutes of reading the docs.
+- Weeks of coding can save hours of planning.
+- Premature optimisation: the root of all evil, and weekends.
+- Never deploy on a Friday. We dare you.
+- Read-only Friday is a state of mind.
+- Stack traces: abstract art for engineers.
+- Segfault: the computer's way of saying no.
+- Compiling... go and stretch your legs.
+- It compiled! Nobody panic.
+- The tests pass. Suspiciously.
+- Green tests: trust, but verify.
+- 100% coverage, 0% confidence.
+- Works in dev. Prod has other plans.
+- Dev, test, prod. One of them is a surprise.
+- Production is just testing with consequences.
+- Make it work. Make it right. Make it fast. Make it Friday.
+- The best code is the code you didn't write.
+- Deleting code is the sincerest form of refactoring.
+- Less code, fewer bugs. More coffee, same bugs.
+- TODO: write the TODO list.
+- FIXME: later.
+- Semicolons: optional, until they aren't.
+- YAML: indentation is a personality test.
+- One wrong space in YAML and the day is gone.
+- Trailing comma: the quiet villain.
+- Bash: five lines of magic, fifty lines of quoting.
+- Quote your variables. Always quote your variables.
+- Python: whitespace is load-bearing.
+- Write once, debug everywhere.
+- JavaScript: "1" + 1 is "11" and nobody is surprised.
+- CSS: centring a div since 1996.
+- Centre a div: the final exam.
+- HTML is a programming language. Discuss. Politely.
+- Works in all browsers. In theory.
+- Cron remembers what you forgot.
+- Cron ran at 3 am. You slept through it. Good.
+- Ask the duck, then a colleague, then the internet.
+- Read The Fine Manual. Kindly.
+- Simplicity is the ultimate sophistication, and fewer tickets.
+- Tests are green. Do not look at the logs.
+
+## Keyboard and shell
+- sudo make me a coffee.
+- sudo !!: the shell's way of saying "I meant it".
+- rm -rf: measure twice, press Enter once.
+- chmod 777: the "I give up" of file permissions.
+- grep is a love language.
+- Ctrl+S: the best habit in computing.
+- Ctrl+Z: the tiny time machine.
+- Ctrl+Alt+Delete: the universal remedy.
+- Alt+F4: the unofficial "I give up" shortcut.
+- Esc, :q!, retreat.
+- Ctrl+C, Ctrl+V: the backbone of modern engineering.
+- Have you read the logs? Properly? Really?
+- Keep calm and read the logs.
+- Keep calm and clear the cache.
+- Clear the cache. Clear the cookies. Clear your mind.
+- Hard refresh: the percussive maintenance of the web.
+- I use Linux, by the way.
+
+## Status codes and error messages
+- 404: motivation not found.
+- 404: excuse not found.
+- 418: I'm a teapot, and proud of it.
+- 500: the server is having a moment.
+- 200 OK. Everything is fine. Probably.
+- 301: moved permanently. Update your bookmarks.
+- 403: forbidden, and a bit judgemental.
+- 502: bad gateway, good intentions.
+- 503: back in five minutes. (Said since 2009.)
+- Request timed out. The coffee did not.
+- Percent complete: 99%. Forever.
+- Estimated time remaining: yes.
+- Loading... (it's thinking about it)
+- Blue screen: when your computer needs a moment.
+- Y2K survived. Nothing scares us now.
+- The year 2038 is coming. Pack snacks.
+- Please restart to finish setting up your afternoon.
+- Reboot pending. Reboot has been pending since March.
+- Updates are available. Updates are always available.
+- Update now or later? Later. Always later.
+- Remind me tomorrow. (Tomorrow: remind me tomorrow.)
+- Cookie banners: 47 buttons, zero joy.
+- Cookies: the only snack the internet stores locally.
+
+## Memes and internet culture
+- This is fine. (The logs say otherwise.)
+- Such uptime. Much stable. Wow.
+- One does not simply restart production.
+- All your tabs are belong to us.
+- Forty browser tabs: it's a system, not a mess.
+- Bookmarks: where good intentions go to be saved.
+- Cat on the keyboard. Commit pushed.
+- The printer knows. The printer always knows.
+- Printers: where IT goes to be humbled.
+- USB: plugged in the wrong way first, every time.
+- Floppy disk: the original save icon.
+- The save icon is still a floppy disk. Some things never change.
+- Tape backups: the original cold storage.
+- Cloud storage: tape, with better marketing.
+- Large models: confident, fast, occasionally imaginary.
+- Not procrastinating. Running in power-saving mode.
+- Running on caffeine v2.0.
+- Coffee: the original performance enhancer.
+- Coffee not found. Please retry.
+- Insert coffee to continue.
+- Human battery low. Please insert coffee.
+- Brain.exe is awaiting an update.
+- Mondays: a known issue, no fix scheduled.
+- Hibernating developers detected. Do not wake.
+- Today's forecast: 99% chance of green builds.
+- May your uptime be long and your tickets short.
+- Pinging coffee... reply received.
+- Your call is important to our load balancer.
+- All systems nominal. Mostly.
+
+## Office life (in the spirit of the classic comics, all original)
+- This meeting could have been an email.
+- This email could have been a note to self.
+- Let's circle back and take it offline. Forever.
+- Synergy: a word that costs more than it delivers.
+- The requirements changed. Again. As foretold.
+- Scope creep: the gift that keeps on giving.
+- Estimates are educated guesses wearing a suit.
+- It's a quick change. (Narrator: it was not.)
+- Just one small change, they said.
+- The roadmap is more of a vibe.
+- Agile: standing up daily to say "still working on it".
+- Stand-up: the shortest meeting that takes 40 minutes.
+- Sprint planning: optimism as a service.
+- Technical debt: now accepting repayment in weekends.
+- Mandatory fun is scheduled for 4 pm.
+- Your password must contain a letter, a number and a small miracle.
+- Passwords expire. The memory of the old one does not.
+- Two-factor authentication: because one worry wasn't enough.
+- Phishing season is all year. Think before you click.
+- Security tip of the day: lock your screen.
+- Patch Tuesday is a state of mind.
+- Ticket closed: "cannot reproduce". Ticket reopened: "now it happens".
+- Fixed it by waiting. Waiting is underrated.
+- Documentation is like a ghost: everyone has heard of it.
+- The wiki was last updated by someone who left in 2014.
+- When docs and code disagree, believe neither.
+- Resilience: staying calm when the build fails.
+- A good sysadmin is one you never hear about.
+- Invisible when it works, loud when it doesn't: that's IT.
+- Thank an admin today. They're why it works.
+
+## Laws and adages (public-domain wisdom)
+- Hofstadter's law: it takes longer, even when you plan for it.
+- Murphy says: it's the one thing you didn't back up.
+- Conway's law: software mirrors the org chart.
+- Betteridge: if the headline is a question, the answer is no.
+- Goodhart: a measure that becomes a target stops working.
+- Parkinson: work expands to fill the time. So does the backlog.
+- Brooks's law: more people won't make it faster.
+- Hanlon: never blame malice for what a typo explains.
+- Ockham's razor: it's the cable.
+- Moore's law: still promising, mostly delivering.
+- Think twice. Back up once.
+
+## Homelab and self-hosting
+- Homelab: one more server won't hurt. (It will.)
+- Another container? You do you.
+- docker compose up -d: the happiest line in tech.
+- Container healthy. Day saved.
+- Have you tried docker compose down, then up?
+- "Just one more VM," you said.
+- The homelab is a hobby. The power bill disagrees.
+- Raspberry-powered, caffeine-driven.
+- Your NAS is humming. All is well.
+- A backup you haven't restored is a rumour.
+- RAID is not a backup. Neither is hope.
+- Backups: you don't have them until you've restored one.
+- Smart home: when the light switch needs a firmware update.
+- A server in the cupboard is worth two in the cloud.
+- Spinning rust, spinning dreams.
+- Cable ties: the unsung heroes of the rack.
+- Label your cables. Future you will send thanks.
+- There is no rack too small for one more switch.
+- Self-hosted: more fun when it breaks at home.
+- Not broken? Don't update it on a Friday.
+- Snapshot before you upgrade. Always.
+- Long-term support: the best kind of boring.
+- Boring technology: reliably excellent.
+- Unplug it. Count to ten. Plug it back in.
+- Turn it off, count to ten, turn it on. Dignified.
+- The server room is cold. Bring a hoodie.
+- Please do not feed the build server.
+- Do not taunt the production environment.
+
+## Welcome lines
+- Booting human... done.
+- Initialising fun... please wait.
+- Coffee: yes. Monitor: yes. Motivation: loading.
+- Welcome back, operator. All links accounted for.
+- Your links are standing by. They're very excited.
+- Home sweet localhost.
+- Welcome to your corner of the internet. Mind the tabs.
+- Another day, another bookmark.
+- Browsing responsibly since 1999. Honestly.
+- Status: operational. Mood: caffeinated.
+- Today's mood: green across the dashboard.
+- Your regularly scheduled computer is now online.
+- Think before you rm.
+- Reboot early, reboot often.
+- Have you saved your work? Now? Please?
+- Out of the box, into the tab.

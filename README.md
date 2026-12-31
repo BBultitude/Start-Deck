@@ -1,11 +1,11 @@
 # Start-Deck
 
-Self-hosted bookmark start page with a PowerShell look. One HTML file, one small dependency-free Node server, one Docker container:
+Self-hosted bookmark start page with a console-inspired look. One HTML file, one small dependency-free Node server, one Docker container:
 
-- **Links in collections**: add, rename, delete (with Undo), reorder by keyboard or drag, collapse, filter as you type (Enter opens the first match), JSON export and import.
-- **Google search row**: a second box that searches your chosen Google site (for example `google.com.au`) in the same tab.
+- **Links in collections**: add, rename, delete (with Undo), reorder by keyboard or drag, sort A–Z or Z–A, collapse, filter as you type (Enter opens the first match), a duplicate-URL warning, a **Quick launch** row (keys `1` to `9`), JSON export and import, and import of your browser's bookmarks file.
+- **Google search row**: a second box that searches your chosen Google site (for example `google.com.au`) and always goes to the results in the same tab (hold Ctrl or Shift for a new tab).
 - **PIN sync**: enter a 6-digit PIN on any computer and the same links, theme and options appear there; edits write back. Local-first: every change is saved in the browser first, the page never waits on the network, and it works without sync.
-- **Homepage-style look**: two themes (classic blue, core black), designed for keyboard use, contrast and small screens.
+- **Modern, console-inspired look**: three themes (Classic blue, Core black, Light), optionally following your system's light/dark setting, a clean sans face with monospace for data, designed for keyboard use, contrast, forced-colours and small screens.
 
 It stores **URLs only** (public sites or services reachable only on your own network). No accounts, no cookies, no analytics, no third-party requests. Open source (MIT).
 
@@ -17,16 +17,40 @@ It stores **URLs only** (public sites or services reachable only on your own net
 
 ## Using it
 
+The page opens in **View mode**: you can open, filter and search links and collapse collections, but nothing can change them, and the edit, delete, drag and add controls are not shown. Select **Edit** at the top right (the first Tab stop after the skip link) or press `e` to switch to **Edit mode**, where you can add, rename, reorder, delete and import. In Edit mode each link tile has one pencil button; the edit dialog holds the **Delete link** button (Undo and Ctrl+Z still bring it back). Edit mode is marked by an "EDITING" pill, an amber top edge and dashed tile outlines, and is never saved: every load starts in View. Export, Undo and the Sync button work in both modes.
+
+**Site icons and the tab icon.** Tiles show a coloured letter by default. Turn on **Site icons** in the settings drawer and each tile asks the link's own site for `/favicon.ico` (from your browser, with no referrer; nothing goes through this server or to any third party). An icon that does not load stays a letter, and typing in the filter does not reload the icons. The browser tab has its own built-in icon, and the tab colour on phones follows the theme you are looking at.
+
+**Duplicates.** Adding a link whose URL is already saved in any collection (the host's case and a trailing slash do not matter) shows "Already in Work. Press Save again to add it anyway." under the URL box; saving a second time adds it. Editing a link warns only if you change its URL to one that is already saved, never when you just rename it. It is a warning, never a block.
+
+**Importing browser bookmarks.** In Edit mode, **Import backup or bookmarks** in the settings drawer also accepts the HTML file your browser exports (Chrome, Edge, Firefox and Safari all offer one; it ends in `.html`). The page tells the two kinds apart by what is inside. Bookmarks are never imported straight away: a preview says how many links in how many collections would be added and how many were skipped, and nothing changes until you press **Add**. The browser's own top-level folders (Bookmarks bar, Other bookmarks, Favorites bar and the like) are not made into collections; their folders become collections ("Parent / Child" for nested ones) and loose links go to a collection called **Imported**. Links already saved in any collection, repeats inside the file, and anything that is not an http or https address (bookmarklets, `chrome:` pages, relative links) are skipped and counted. The limits (200 collections, 2000 links) still apply. Your current links are kept, a copy is stored first, and **Undo** in the message removes the import again. The file is only ever read as text: scripts, images and frames in it are not run or loaded. A **JSON backup** is still an exact restore that replaces everything, repeats included; its confirmation tells you how many repeated URLs the file holds.
+
+**Sorting.** In Edit mode each collection has a sort selector: **Custom** (your own drag order, the default), **A–Z** or **Z–A**. Sorting is only a view: it never rewrites your hand-made order, so switching back to Custom restores it exactly. It is case-insensitive and numeric-aware ("Server 2" comes before "Server 10"), and it syncs to your other computers. While a collection is sorted you cannot drag or Alt+arrow links inside it; a link you add or move into it appears at its alphabetical place.
+
+**Search box on load and the greeting.** On a computer with a mouse and keyboard the Google search box has focus when the page opens, so you can type straight away (it is never done on phones or tablets, so the on-screen keyboard does not pop up). While a box has focus, the number keys type into it, so press `Esc` first and then `1` to `9` for Quick launch (`/` and `g` move between the boxes). Turn it off with **Focus the search box when the page opens** in Settings; the choice syncs, and a change made on another computer applies from your next load. Above your links a dim comment line shows one random light-hearted IT greeting (a different one every load, never the same twice in a row on a computer) and the date underneath, for example `Thursday 31 December`. **Show a greeting** in Settings hides the greeting and keeps the date. The list of greetings is the `GREETINGS` constant in `index.html`, one line each; edit it to taste (keep each line plain text, 70 characters or fewer). The last one shown is remembered only on that computer.
+
+**Quick launch.** Tick **Pin to Quick launch** in a link's Add or Edit dialog (up to 9 links in total). Pinned links appear in a row above your collections and open with the keys `1` to `9` (in collection order, then link order as shown), unless a field or dialog has focus or **Keyboard shortcuts** is off. The row is hidden while you filter and when nothing is pinned, and a pinned tile carries a small star. Pins sync with your links. Like Enter on a filter match, the keys open in a new tab when **Open bookmarks in a new tab** is on, or when you hold `Shift`.
+
 | Key | Action |
 |---|---|
+| `e` | Turn Edit mode on or off |
 | `/` | Focus the link filter (Enter opens the first match, Esc clears) |
 | `g` | Focus the Google row (Enter searches, Esc clears) |
 | Arrow keys | Move between links |
-| `F2` | Rename the focused collection |
-| `Alt` + arrows | Reorder the focused link or collection (not while a filter is active) |
+| `F2` | Rename the focused collection (Edit mode) |
+| `Alt` + arrows | Reorder the focused link or collection (Edit mode, not while a filter is active, and not inside a sorted collection) |
+| `1` to `9` | Open the matching Quick launch link (`Shift` always opens a new tab; `Ctrl`+digit stays the browser's own tab switch) |
 | `Ctrl`+`Z` | Undo the last delete |
 
-The `/` and `g` shortcuts can be turned off in the options. The **Sync** button in the title bar shows the state: `Sync: off` (no server, or opened from a file), `Sync: sign in`, `✓ Synced HH:MM`, `↻ Syncing...`, `! Offline, saved here` (your edits are kept and sent later), `! Conflict: choose`, `! Paused until HH:MM` (too many wrong PINs) and `✕ Sync error`. Select it to sign in, sync now or sign out.
+**Themes.** With **Match system light/dark** on, a computer whose system asks for light shows Light, and otherwise shows the theme you chose (Classic if you chose Light, since Light is the system's call). It follows the system setting live, with no reload. The choice and the switch sync, but each computer applies its own system setting, so two computers can differ on purpose. The switch starts off, so nothing changes for existing setups. The theme is set before the page paints, so there is no flash of the wrong one.
+
+**Settings.** The gear at the top right (or the **Settings** link in the status line at the bottom of the page) opens the settings drawer: Theme (Classic, Core or Light) and **Match system light/dark**; switches for site icons, opening bookmarks in a new tab, the keyboard shortcuts, hiding the tip banner, focusing the search box on load and showing the greeting; the Google site; Export backup and Import backup or bookmarks (Import only in Edit mode; in View mode the drawer says to turn Edit mode on first); and the sync status with Sync now, Sign out or Sign in. Esc or Close shuts it and focus returns to where you opened it. The line at the bottom, "Last backup: N day(s) ago", turns amber after 30 days or if you have never exported, and only shows while you are not signed in (the server keeps its own daily snapshots).
+
+**Where links open.** Bookmarks (tiles, and Enter on the first filter match) open in a new tab by default; turn "Open bookmarks in a new tab" off to open them in the same tab. The Google box ignores that setting and always opens the results in the same tab; Ctrl or Shift with Enter or the Search button opens a new tab instead. The new-tab default only applies where no value has been stored: a computer that already holds the old setting (the previous default was off) keeps it, nothing is changed for you, so switch "Open bookmarks in a new tab" on once in the settings drawer and it syncs to your other computers.
+
+The `/`, `g` and `e` shortcuts can be turned off in the settings drawer (the Edit button still works). Pasting a URL while in View mode offers to turn Edit mode on first. The **Sync** button at the top right is a small dot: grey ring when sync is off, green when synced, and it shows words only when something needs you: `Sync: sign in`, `Offline, saved here` (your edits are kept and sent later), `Conflict: choose`, `Paused until HH:MM` (too many wrong PINs) or `Sync error`. Hover it for the full status; the status line at the bottom shows `✓ synced HH:MM` when signed in. On a phone, a sign-in offer appears as a dot on the button. Select it to sign in, sync now or sign out.
+
+**When it syncs.** The page checks the server when it loads and when the network comes back. While you are only using it (View mode), switching back to the tab checks again only if the last check was more than 5 minutes ago. Turning on Edit mode starts a fresh check straight away (you never wait for it), and while editing every return to the tab checks. Your changes are sent about a second after you make them, and straight away when you leave Edit mode or switch away from the tab. There is no polling: a tab left in the background does not contact the server, so it can be up to 5 minutes behind until you use it. **Sync now** always checks.
 
 If two computers changed the same links while apart, you choose which copy to keep. The copy you did not keep is saved in the browser (with a download button), and the server keeps daily snapshots.
 
@@ -43,9 +67,9 @@ echo 'STARTDECK_PIN=<six digits you choose>' > .env && chmod 600 .env
 docker compose up -d --build
 ```
 
-Open <http://127.0.0.1:3000>, choose **Sync** in the title bar and enter the PIN. Check health with `docker compose ps` (STATUS `healthy`). Stop with `docker compose down`; your data stays in the `start-deck-data` volume. `.env` is git-ignored; never commit the PIN.
+Open <http://127.0.0.1:3000>, choose the **Sync** button at the top right and enter the PIN. Check health with `docker compose ps` (STATUS `healthy`). Stop with `docker compose down`; your data stays in the `start-deck-data` volume. `.env` is git-ignored; never commit the PIN.
 
-**Published image (no build):** `docker-compose.yml` already names `ghcr.io/bbultitude/start-deck:edge`, so `docker compose pull && docker compose up -d` uses it. `:edge` follows `master`; `:X.Y.Z` and `:latest` are releases. GitHub creates a package published by a workflow as **private** by default (GitHub's behaviour, not checked here), so either make the package public in its settings on GitHub, or run `docker login ghcr.io` on the host with a read-only token.
+**Published image (no build):** `docker-compose.yml` already names `ghcr.io/bbultitude/start-deck:latest`, so `docker compose pull && docker compose up -d` uses it. `:latest` is the newest stable release (today `:1.0.0`); change the tag in `docker-compose.yml` to `:1.0.0` to stay on that exact version, or to `:edge`, which follows `master` and can be ahead of any release. GitHub creates a package published by a workflow as **private** by default (GitHub's behaviour, not checked here), so either make the package public in its settings on GitHub, or run `docker login ghcr.io` on the host with a read-only token.
 
 ## Who sees what
 
@@ -53,7 +77,8 @@ Open <http://127.0.0.1:3000>, choose **Sync** in the title bar and enter the PIN
 - The synced links are returned only to someone with a valid session, which needs the PIN. Without one, `/api/config` answers `401`.
 - Someone who does not sign in keeps their own links in their own browser. They have to use **Export** and **Import** for backups and for moving computers.
 - There is **one shared PIN and one set of links**, not a login per person. Anyone with the PIN sees and can change all of it.
-- Up to 10 computers stay signed in (the oldest is signed out when an 11th signs in). Sessions do not expire; sign out or change the PIN to end them.
+- Up to 10 computers stay signed in (the oldest is signed out when an 11th signs in). A session ends 90 days after sign-in (the computer then shows "Sync: sign in" and keeps its links); you can also sign out or change the PIN to end them.
+- Which collections are collapsed is remembered per computer and is not synced, so collapsing one never counts as a change and cannot cause a sync conflict. Theme and the other options do sync; if you change one while another computer has already saved newer links, the synced copy (options included) wins.
 - Do not put credentials, tokens or personal data in a link.
 
 ## Never publish port 3000
@@ -133,7 +158,7 @@ Links from the old `index.html` live in that browser's storage. **Export** on th
 
 ## Troubleshooting
 
-- **`! Offline, saved here`:** the server is unreachable (or a proxy answered with something that is not Start-Deck). Nothing is lost; it retries when you come back to the page or choose **Sync now**.
+- **`! Offline, saved here`:** the server is unreachable (or a proxy answered with something that is not Start-Deck). Nothing is lost; it retries when the network comes back, when you reload, turn on Edit mode or choose **Sync now**, and when you leave Edit mode or switch away from the tab with changes waiting.
 - **`✕ Sync error`:** the server answered but refused or failed; check `docker compose logs start-deck`.
 - **`! Paused until HH:MM`:** too many wrong PINs from your address (or from anywhere, see PIN strength). Wait for the time shown.
 - **`Sync: sign in` after it was working:** the PIN was changed or this computer was signed out. Enter the PIN again.
@@ -145,7 +170,7 @@ Links from the old `index.html` live in that browser's storage. **Export** on th
   docker compose restart start-deck
   ```
   Browsers keep their own copy of the links, so signing in again offers to upload them if you have no snapshot.
-- **Container exits at start:** `docker compose logs start-deck` names the bad variable or refused PIN. `EACCES` means the data directory is not owned by user `10001` (see Backup and restore and the bind mount note).
+- **Container exits at start:** `docker compose logs start-deck` names the bad variable or refused PIN. A line such as `start-deck: cannot use STARTDECK_DATA_DIR /data (EACCES)` means the data directory cannot be used; `EACCES` means it is not owned by user `10001` (see Backup and restore and the bind mount note).
 
 ## Pages and API
 
@@ -174,10 +199,23 @@ STARTDECK_PIN=<six digits> STARTDECK_DATA_DIR=./.data node server/index.mjs   # 
 
 Open `index.html?test` in a browser to see the self-check results. `.data/` is git-ignored.
 
+### End-to-end check (local only)
+
+`e2e/two-computers.mjs` runs the real page against the real server with two browser contexts acting as two computers (upload and adopt, an edit travelling, no ping-pong, an offline conflict, a proxy HTML reply). It is not run by CI and is not in the image. It starts its own server on a spare port with a throwaway PIN and a scratch directory under the OS temp folder (left for the OS to clear); it never touches your real server or data.
+
+It needs `playwright-core`, installed outside the repository so the project keeps no npm dependencies:
+
+```bash
+npm i --prefix ~/.cache/start-deck-e2e playwright-core      # once
+node e2e/two-computers.mjs                                   # exit code 0 = all live cases passed
+```
+
+It drives `/usr/bin/google-chrome`; set `SD_E2E_CHROME` for another binary and `SD_E2E_DIR` if you installed `playwright-core` elsewhere. Its cases also cover sorting, Quick launch, focus on load, the greeting, the duplicate warning, bookmark import through the real file picker (with a hostile file) and site icons against a small local "linked site". A case that cannot run is printed as `TODO` and never fails the run.
+
 ## Changelog
 
-### 1.0.0 (not yet released; the date is added when the tag is made)
-First release: links in collections (add, rename, delete with Undo, keyboard and drag reordering, filter, JSON export and import); Google search row; PIN sync through a dependency-free Node server with lockout, daily snapshots and conflict choices that keep a copy of the losing side; two themes with keyboard, contrast, forced-colours and small-screen support; one hardened Docker image; CI, a vulnerability scan before publish, and Dependabot. Releases are tags `vX.Y.Z`, which publish `:X.Y.Z` and `:latest`; `master` publishes `:edge` (see [Quick start](#quick-start)).
+### 1.0.0 (2027-01-01)
+First release: links in collections (add, rename, delete with Undo, keyboard and drag reordering, A–Z and Z–A sorting, filter, a duplicate-URL warning, a Quick launch row on keys `1` to `9`, JSON export and import, and import of browser bookmarks with a preview and Undo); Google search row; PIN sync through a dependency-free Node server with lockout, daily snapshots and conflict choices that keep a copy of the losing side; three themes (Classic, Core and Light, optionally following the system) with keyboard, contrast, forced-colours and small-screen support; a settings drawer (site icons, new-tab, shortcuts, focus the search box on load, a greeting and date line); one hardened Docker image; CI, a vulnerability scan before publish, and Dependabot. Releases are tags `vX.Y.Z`, which publish `:X.Y.Z` and `:latest`; `master` publishes `:edge` (see [Quick start](#quick-start)).
 
 ## AI-assisted code
 

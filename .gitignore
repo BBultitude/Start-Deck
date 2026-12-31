@@ -13,5 +13,9 @@
 .playwright-mcp/
 node_modules/
 
+# Local Claude Code settings and the CI self-check output
+.claude/settings.local.json
+dom.html
+
 # Stray browser-test screenshots saved to the repo root
 /*.png

@@ -7,6 +7,9 @@
 .github
 .vscode
 Docs
+e2e
+.claude
+docker-compose.yml
 server/*.test.mjs
 *.png
 *.md

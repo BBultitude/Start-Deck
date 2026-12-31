@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en-AU" data-theme="classic">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Start-Deck restyle mock (not the app)</title>
+<style>
+:root{
+  --bg:#0a2150;--card:#0f2c63;--card-hover:#173a7a;--titlebar:#0c2759;--field:#07173a;
+  --fg:#eef2fb;--mid:#b9c9e6;--dim:#9bb0d6;--cyan:#5ad4ff;--amber:#f5c518;--ok:#6fdc72;--err:#ff9ea8;
+  --ctl:#5f86c4;--on-cyan:#05173a;--on-amber:#05173a;--line:rgb(140 175 235/.18);--focus:#f5c518;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:"Cascadia Mono",Consolas,"JetBrains Mono","DejaVu Sans Mono",monospace;
+  --r-sm:6px;--r-md:10px;--r-lg:14px;--pop:0 12px 32px rgb(0 0 0/.45);
+}
+:root[data-theme=core]{--bg:#0d0d0f;--card:#171719;--card-hover:#222226;--titlebar:#131315;--field:#060607;--fg:#ededf1;--mid:#c2c2ca;--dim:#9c9ca8;--cyan:#58d6e6;--ok:#3fdc86;--err:#ff8c96;--ctl:#7a7a86;--on-cyan:#04141a;--on-amber:#04141a;--line:rgb(255 255 255/.08)}
+:root[data-theme=light]{--bg:#f4f7fc;--card:#fff;--card-hover:#e8effa;--titlebar:#e9eff9;--field:#fff;--fg:#0b1b3a;--mid:#33466b;--dim:#4a5d82;--cyan:#0b5cad;--amber:#7a5600;--ok:#1a6b1f;--err:#a3162a;--ctl:#6b7fa6;--on-cyan:#fff;--on-amber:#1a1200;--line:rgb(11 27 58/.14);--focus:#0b5cad}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:1rem/1.5 var(--sans);min-height:100vh}
+.mono{font-family:var(--mono)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+button,input,select{font:inherit}
+.edge{height:3px;background:transparent}
+.editing .edge{background:var(--amber)}
+.wrap{max-width:78rem;margin:0 auto;padding:1rem 1.25rem 3rem}
+header.top{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1rem;padding-bottom:1rem}
+.brand{font:600 1.05rem var(--mono);color:var(--fg);display:flex;gap:.45rem;align-items:center;margin-right:.5rem}
+.brand b{color:var(--cyan)}
+.search{flex:1 1 16rem;display:flex;align-items:center;gap:.5rem;background:var(--field);border:1px solid var(--ctl);border-radius:var(--r-md);padding:0 .75rem;min-height:2.6rem}
+.search:focus-within{border-color:var(--cyan);box-shadow:0 0 0 3px color-mix(in srgb,var(--cyan) 25%,transparent)}
+.search .pr{font-family:var(--mono);color:var(--cyan);font-weight:700}
+.search input{flex:1;min-width:0;background:transparent;border:0;color:var(--fg);padding:.5rem 0;outline:none;caret-color:var(--amber);caret-shape:block}
+.search input::placeholder{color:var(--dim)}
+kbd{font:.75rem var(--mono);color:var(--dim);border:1px solid var(--line);border-radius:5px;padding:.05rem .35rem;background:color-mix(in srgb,var(--card) 70%,transparent)}
+.g{flex:0 1 20rem}
+.gbtn{border:0;background:transparent;color:var(--cyan);cursor:pointer;font-weight:600;padding:.3rem .4rem;border-radius:var(--r-sm)}
+.right{display:flex;gap:.5rem;align-items:center;margin-left:auto}
+.btn{background:transparent;color:var(--fg);border:1px solid var(--ctl);border-radius:var(--r-md);min-height:2.4rem;padding:0 .9rem;cursor:pointer;transition:background .12s,border-color .12s}
+.btn:hover{background:var(--card-hover);border-color:var(--cyan)}
+.btn.primary{background:var(--cyan);color:var(--on-cyan);border-color:var(--cyan);font-weight:600}
+.btn[aria-pressed=true]{background:var(--amber);border-color:var(--amber);color:var(--on-amber);font-weight:600}
+.icon{min-width:2.4rem;padding:0}
+.dot{display:inline-flex;align-items:center;gap:.4rem;font:.85rem var(--mono);color:var(--mid);padding:0 .5rem}
+.dot i{width:.55rem;height:.55rem;border-radius:50%;background:var(--ok);display:inline-block}
+.hello{padding:.25rem 0 1.25rem}
+.hello .c{font:500 1.35rem/1.3 var(--mono);color:var(--dim)}
+.hello .c b{color:var(--ok);font-weight:500}
+.hello .d{font:.9rem var(--mono);color:var(--dim);margin-top:.2rem}
+.chip{display:none;font:600 .75rem var(--mono);letter-spacing:.04em;color:var(--on-amber);background:var(--amber);border-radius:999px;padding:.1rem .6rem;margin-left:.5rem}
+.editing .chip{display:inline-block}
+.sect{font:600 .8rem var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--dim);margin:0 0 .5rem}
+.quick{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1.5rem}
+.q{display:flex;align-items:center;gap:.6rem;background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);padding:.45rem .75rem .45rem .5rem;text-decoration:none;color:var(--fg);transition:background .12s,transform .12s}
+.q:hover{background:var(--card-hover);box-shadow:inset 0 0 0 1px var(--cyan)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr));gap:1.75rem 2rem;align-items:start}
+.colhead{display:flex;align-items:center;gap:.6rem;margin-bottom:.6rem}
+.colhead h2{margin:0;font-size:1.05rem;font-weight:600;flex:1}
+.count{font:.8rem var(--mono);color:var(--dim)}
+.chev{background:transparent;border:0;color:var(--dim);cursor:pointer;border-radius:var(--r-sm);min-width:2rem;min-height:2rem}
+.chev:hover{background:var(--card-hover);color:var(--fg)}
+.ed{display:none}
+.editing .ed{display:inline-flex}
+.tiles{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,15rem),1fr));gap:.5rem}
+.tile{display:flex;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);min-width:0;transition:background .12s}
+.editing .tile{border-style:dashed;border-color:var(--ctl)}
+.tile:hover,.tile:focus-within{background:var(--card-hover);box-shadow:inset 0 0 0 1px var(--cyan)}
+.tile a{display:flex;align-items:center;gap:.7rem;flex:1;min-width:0;padding:.55rem .7rem;color:var(--fg);text-decoration:none}
+.tile:hover .t{text-decoration:underline}
+.ico{flex:none;width:2rem;height:2rem;border-radius:8px;display:grid;place-items:center;font-weight:700;color:#fff;background:hsl(var(--h) 45% 30%)}
+.tt{min-width:0;display:flex;flex-direction:column}
+.t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.h{font:.8rem var(--mono);color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.k{margin-left:auto}
+.tools{display:none;gap:.15rem;padding-right:.35rem}
+.editing .tools{display:flex}
+.tb{background:transparent;border:0;color:var(--dim);cursor:pointer;border-radius:var(--r-sm);min-width:2.2rem;min-height:2.2rem}
+.tb:hover{background:var(--card-hover);color:var(--fg)}
+.add{display:none;width:100%;border:1px dashed var(--ctl);background:transparent;color:var(--mid);border-radius:var(--r-md);min-height:2.4rem;cursor:pointer;margin-top:.5rem}
+.editing .add{display:block}
+.status{margin-top:2.5rem;padding-top:1rem;border-top:1px solid var(--line);font:.85rem var(--mono);color:var(--dim);display:flex;flex-wrap:wrap;gap:.25rem 1.25rem}
+.status a{color:var(--cyan)}
+.note{margin-top:2rem;padding:.75rem 1rem;border:1px dashed var(--line);border-radius:var(--r-md);color:var(--dim);font-size:.85rem}
+@media (max-width:40rem){.hide-s{display:none}.wrap{padding:.75rem}.g{flex-basis:100%}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="edge"></div>
+<div class="wrap" id="app">
+  <header class="top">
+    <div class="brand"><b>&#10095;</b> start-deck</div>
+    <label class="search"><span class="pr" aria-hidden="true">&#10095;</span><input id="q" placeholder="Filter links" aria-label="Filter links"><kbd class="hide-s">/</kbd></label>
+    <label class="search g"><input id="gq" placeholder="Search Google" aria-label="Search Google"><kbd class="hide-s">g</kbd><button class="gbtn" type="button">Search</button></label>
+    <div class="right">
+      <span class="dot hide-s"><i></i>Synced 21:23</span>
+      <button class="btn" id="edit" type="button" aria-pressed="false">Edit</button>
+      <button class="btn icon" type="button" aria-label="Settings" title="Settings">&#9881;</button>
+    </div>
+  </header>
+
+  <section class="hello" aria-label="Welcome">
+    <div class="c" aria-hidden="true"><b>#</b> <span id="greet"></span><span class="chip">EDITING</span></div>
+    <div class="d">Thursday 31 December</div>
+  </section>
+
+  <section id="quick" aria-labelledby="ql">
+    <h2 class="sect" id="ql">Quick launch</h2>
+    <div class="quick">
+      <a class="q" href="#" style="--h:200"><span class="ico" style="--h:200">M</span>Mail <kbd>1</kbd></a>
+      <a class="q" href="#"><span class="ico" style="--h:20">C</span>Calendar <kbd>2</kbd></a>
+      <a class="q" href="#"><span class="ico" style="--h:140">N</span>NAS <kbd>3</kbd></a>
+      <a class="q" href="#"><span class="ico" style="--h:290">R</span>Router <kbd>4</kbd></a>
+    </div>
+  </section>
+
+  <main class="cols">
+    <section>
+      <div class="colhead"><button class="chev" aria-label="Collapse Home" type="button">&#9662;</button><h2>Home</h2><span class="count">5 links</span><button class="tb ed" aria-label="Rename" type="button">&#9998;</button><button class="tb ed" aria-label="Delete collection" type="button">&#10005;</button></div>
+      <ul class="tiles">
+        <li class="tile"><a href="#"><span class="ico" style="--h:20">N</span><span class="tt"><span class="t">NAS dashboard</span><span class="h">192.168.0.20</span></span></a><span class="tools"><button class="tb" aria-label="Pin" type="button">&#9734;</button><button class="tb" aria-label="Edit" type="button">&#9998;</button><button class="tb" aria-label="Delete" type="button">&#10005;</button></span></li>
+        <li class="tile"><a href="#"><span class="ico" style="--h:260">R</span><span class="tt"><span class="t">Router admin</span><span class="h">192.168.0.1</span></span></a><span class="tools"><button class="tb" aria-label="Pin" type="button">&#9734;</button><button class="tb" aria-label="Edit" type="button">&#9998;</button><button class="tb" aria-label="Delete" type="button">&#10005;</button></span></li>
+        <li class="tile"><a href="#"><span class="ico" style="--h:170">H</span><span class="tt"><span class="t">Home automation</span><span class="h">home.example.net</span></span></a><span class="tools"><button class="tb" aria-label="Pin" type="button">&#9734;</button><button class="tb" aria-label="Edit" type="button">&#9998;</button><button class="tb" aria-label="Delete" type="button">&#10005;</button></span></li>
+        <li class="tile"><a href="#"><span class="ico" style="--h:330">M</span><span class="tt"><span class="t">Media server</span><span class="h">media.example.net</span></span></a><span class="tools"><button class="tb" aria-label="Pin" type="button">&#9734;</button><button class="tb" aria-label="Edit" type="button">&#9998;</button><button class="tb" aria-label="Delete" type="button">&#10005;</button></span></li>
+        <li class="tile"><a href="#"><span class="ico" style="--h:60">D</span><span class="tt"><span class="t">Container manager with a very long title that truncates</span><span class="h">docker.example.net</span></span></a><span class="tools"><button class="tb" aria-label="Pin" type="button">&#9734;</button><button class="tb" aria-label="Edit" type="button">&#9998;</button><button class="tb" aria-label="Delete" type="button">&#10005;</button></span></li>
+      </ul>
+      <button class="add" type="button">+ Add link</button>
+    </section>
+    <section>
+      <div class="colhead"><button class="chev" aria-label="Collapse Work" type="button">&#9662;</button><h2>Work</h2><span class="count">2 links</span><button class="tb ed" aria-label="Rename" type="button">&#9998;</button><button class="tb ed" aria-label="Delete collection" type="button">&#10005;</button></div>
+      <ul class="tiles">
+        <li class="tile"><a href="#"><span class="ico" style="--h:210">T</span><span class="tt"><span class="t">Tickets</span><span class="h">tickets.example.com</span></span></a><span class="tools"><button class="tb" aria-label="Pin" type="button">&#9734;</button><button class="tb" aria-label="Edit" type="button">&#9998;</button><button class="tb" aria-label="Delete" type="button">&#10005;</button></span></li>
+        <li class="tile"><a href="#"><span class="ico" style="--h:100">W</span><span class="tt"><span class="t">Wiki</span><span class="h">wiki.example.com</span></span></a><span class="tools"><button class="tb" aria-label="Pin" type="button">&#9734;</button><button class="tb" aria-label="Edit" type="button">&#9998;</button><button class="tb" aria-label="Delete" type="button">&#10005;</button></span></li>
+      </ul>
+      <button class="add" type="button">+ Add link</button>
+    </section>
+  </main>
+
+  <div class="status"><span>&#10003; synced 21:23</span><span>7 links</span><span>last backup: 3 days ago</span><a href="#">settings</a></div>
+
+  <div class="note">Design mock only: placeholder links, not the app. Try the buttons below to see each theme and Edit mode.
+    <p><button class="btn" data-t="classic" type="button">Classic</button> <button class="btn" data-t="core" type="button">Core</button> <button class="btn" data-t="light" type="button">Light</button></p></div>
+</div>
+<script>
+var G=["It's always DNS.","Have you tried turning it off and on again?","Coffee not found. Please retry.","This is fine. (The logs say otherwise.)","A backup you haven't restored is a rumour.","Hello, World.","Works in dev. Prod has other plans."];
+document.getElementById('greet').textContent=G[Math.floor(Math.random()*G.length)];
+var app=document.getElementById('app'),eb=document.getElementById('edit'),q=new URLSearchParams(location.search);
+function setEdit(on){app.classList.toggle('editing',on);document.body.classList.toggle('editing',on);eb.setAttribute('aria-pressed',on);eb.textContent=on?'Done':'Edit';document.querySelector('.edge').style.background=on?'var(--amber)':'transparent'}
+eb.onclick=function(){setEdit(eb.getAttribute('aria-pressed')!=='true')};
+document.querySelectorAll('[data-t]').forEach(function(b){b.onclick=function(){document.documentElement.dataset.theme=b.dataset.t}});
+if(q.get('theme'))document.documentElement.dataset.theme=q.get('theme');
+if(q.get('edit'))setEdit(true);
+</script>
+</body>
+</html>

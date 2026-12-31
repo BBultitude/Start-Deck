@@ -8,10 +8,10 @@
 | Repository | https://github.com/BBultitude/Start-Deck (default branch `master`) |
 | Document path | `Docs/Design-v1.md` |
 | Version | v1 |
-| Status | **Draft, pending approval.** Becomes "Approved, Locked" only when the owner says so. Changes after that require Design-v2.md. |
+| Status | **Approved, Locked** by the owner on 2026-12-31. Changes after this require Design-v2.md. |
 | Date created | 2026-12-31 |
 | Author | Claude (Architect role) |
-| Reviewed by | Bryan Bultitude (pending) |
+| Reviewed by | Bryan Bultitude (approved 2026-12-31) |
 | Licence | MIT |
 | Related documents | `Docs/Improvements.md`, `Docs/Handoff.md`, `CLAUDE.md`, `README.md` |
 | Origin | Plan `ok-features-to-add-keen-clover.md` (v2 work) and `i-want-to-create-fluffy-hejlsberg.md` (v1 baseline), both reviewed by read-only agents (usability, accessibility, engineering, feature/sync logic, security). Their findings are merged below. |
@@ -344,7 +344,7 @@ Existing links live in the `file://` origin's storage and the served page starts
 | ID | What | Why | When | Interim assumption |
 |---|---|---|---|---|
 | P-01 | Cloudflare plan limits for rate-limit and country rules | Free-plan limits vary | At deployment (TASK-009 docs) | Rules written for the free plan's smallest feature set; README says "check your plan" |
-| P-02 | Behaviour of `file://` `localStorage` across browsers | Untested at baseline | TASK-010 | Documented as "per file path, per browser" |
-| P-03 | Exact Trivy digest and action SHAs | Must be copied from SecBrief at build time | TASK-008 | Copied verbatim, never invented |
-| P-04 | Whether `prefs.hintOff` should sync | Uniform experience vs. per-device nag | Owner confirms at approval | Synced, per the uniform-experience requirement; the first-run banner's "Not now" is the separate per-device `launcher.firstRunDismissed` |
-| P-05 | GHCR package visibility (public/private) | Owner's choice | First release | Private until the owner changes it |
+| P-02 | Behaviour of `file://` `localStorage` across browsers | Untested at baseline | TASK-010 | **Resolved 2026-12-31:** tested in Chromium and Firefox; every `file://` page in one browser profile shares one `localStorage` (not per file path), documented in the README |
+| P-03 | Exact Trivy digest and action SHAs | Must be copied from SecBrief at build time | TASK-008 | **Resolved:** copied verbatim from SecBrief and DockerMate, never invented |
+| P-04 | Whether `prefs.hintOff` should sync | Uniform experience vs. per-device nag | Owner confirmed at approval (2026-12-31) | Synced, per the uniform-experience requirement; the first-run banner's "Not now" is the separate per-device `launcher.firstRunDismissed` |
+| P-05 | GHCR package visibility (public/private) | Owner's choice | First release | Private until the owner changes it (interim assumption stands; the owner decides at the first publish) |

@@ -1,6 +1,10 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createServer, request } from 'node:http'
+import net from 'node:net'
+import { spawnSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import { fileURLToPath } from 'node:url'
 import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -507,4 +511,78 @@ test('logs never contain the PIN, tokens or the Authorization header', async () 
   assert.ok(t.logs.length > 0)
   const all = JSON.stringify(t.logs)
   for (const secret of [PIN, '999111', token, 'Bearer', 'authorization']) assert.ok(!all.includes(secret), `log leaked ${secret}`)
+})
+
+// ------------------------------------------------------------ audit fixes (TASK-020)
+
+test('an unusable data directory prints one start-deck: line and exits 1, with no stack and no PIN', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'sd-'))
+  try {
+    const blocker = join(dir, 'afile')
+    await writeFile(blocker, 'x')
+    // A path below a regular file fails for root as well (ENOTDIR), unlike a chmod, which root ignores.
+    const r = spawnSync(process.execPath, [fileURLToPath(new URL('./index.mjs', import.meta.url))], {
+      env: { PATH: process.env.PATH, STARTDECK_PIN: PIN, STARTDECK_DATA_DIR: join(blocker, 'sub') },
+      encoding: 'utf8',
+    })
+    assert.equal(r.status, 1)
+    const lines = r.stderr.trim().split('\n')
+    assert.equal(lines.length, 1, r.stderr)
+    assert.match(lines[0], /^start-deck: cannot use STARTDECK_DATA_DIR .*\(ENOTDIR\)$/)
+    assert.ok(!(r.stdout + r.stderr).includes(PIN))
+  } finally {
+    await rm(dir, { recursive: true, force: true })
+  }
+})
+
+test('a session expires 90 days after it was issued, is pruned from the file, and a new sign-in works', async () => {
+  const t = await boot()
+  const day = 86_400_000
+  const old = await t.token()
+  const digest = createHash('sha256').update(old).digest('hex')
+  t.clock.t += 89 * day
+  assert.equal((await t.call('GET', '/api/config', { headers: t.bearer(old) })).status, 404, 'still valid on day 89')
+  t.clock.t += 2 * day
+  assert.equal((await t.call('GET', '/api/config', { headers: t.bearer(old) })).status, 401, 'expired after day 90')
+  const fresh = await t.token()
+  assert.equal((await t.call('GET', '/api/config', { headers: t.bearer(fresh) })).status, 404)
+  const saved = JSON.parse(await readFile(join(t.data, 'sessions.json'), 'utf8'))
+  assert.ok(!saved.tokens.some((x) => x.h === digest), 'the expired digest was pruned')
+  assert.equal(saved.tokens.length, 1)
+})
+
+test('a stored session with no issue time is treated as expired', async () => {
+  const t = await boot()
+  const token = await t.token()
+  t.keepDir = true
+  const dir = t.dir
+  const file = join(t.data, 'sessions.json')
+  const saved = JSON.parse(await readFile(file, 'utf8'))
+  delete saved.tokens[0].at
+  await t.stop()
+  live.length = 0
+  await writeFile(file, JSON.stringify(saved))
+  const again = await boot({ dir })
+  assert.equal((await again.call('GET', '/api/config', { headers: again.bearer(token) })).status, 401)
+  again.keepDir = false
+})
+
+test('a client that hangs up mid-upload is not logged as an error and the server carries on', async () => {
+  const t = await boot()
+  const token = await t.token()
+  const errors = []
+  const orig = console.error
+  console.error = (...a) => errors.push(a)
+  try {
+    const sock = net.connect(t.port, '127.0.0.1')
+    await new Promise((r) => sock.once('connect', r))
+    sock.write(`PUT /api/config HTTP/1.1\r\nHost: x\r\nAuthorization: Bearer ${token}\r\nContent-Type: application/json\r\nContent-Length: 500000\r\n\r\n{"baseRev":null,"state":`)
+    await new Promise((r) => setTimeout(r, 50))
+    sock.destroy()
+    await new Promise((r) => setTimeout(r, 150))
+  } finally {
+    console.error = orig
+  }
+  assert.deepEqual(errors, [])
+  assert.equal((await t.call('GET', '/api/health')).status, 200)
 })

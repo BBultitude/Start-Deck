@@ -20,6 +20,7 @@ const MAX_LOGIN_BYTES = 1024
 const MAX_COLLECTIONS = 200
 const MAX_SESSIONS = 10
 const SNAPSHOTS_KEPT = 7
+const SESSION_MAX_MS = 90 * 24 * 3600 * 1000 // absolute from issue, not sliding (Design-v2 section 9)
 
 const sha256 = (s) => createHash('sha256').update(s).digest()
 /** Constant-time string compare: both sides are hashed first, so lengths always match. */
@@ -238,12 +239,19 @@ async function makeSessions({ dir, pin, now }) {
   const fp = createHmac('sha256', salt).update(pin).digest('base64url')
   const keep = st && typeof st.fp === 'string' && safeEq(st.fp, fp) && Array.isArray(st.tokens)
   st = { salt, fp, tokens: keep ? st.tokens.filter((t) => typeof t?.h === 'string' && /^[0-9a-f]{64}$/.test(t.h)).slice(-MAX_SESSIONS) : [] }
+  // A missing or non-numeric issue time counts as expired (fail closed).
+  const fresh = (t) => typeof t.at === 'number' && now() - t.at < SESSION_MAX_MS
+  const prune = () => {
+    st.tokens = st.tokens.filter(fresh)
+  }
   const persist = () => q.run(() => atomicWrite(file, JSON.stringify(st)))
+  prune()
   await persist()
 
   const digest = (token) => sha256(token)
   return {
     async issue() {
+      prune()
       const token = randomBytes(32).toString('base64url')
       st.tokens.push({ h: digest(token).toString('hex'), at: now() })
       while (st.tokens.length > MAX_SESSIONS) st.tokens.shift()
@@ -253,12 +261,13 @@ async function makeSessions({ dir, pin, now }) {
     has(token) {
       const h = digest(token)
       let found = false
-      for (const t of st.tokens) if (timingSafeEqual(Buffer.from(t.h, 'hex'), h)) found = true
+      for (const t of st.tokens) if (fresh(t) && timingSafeEqual(Buffer.from(t.h, 'hex'), h)) found = true
       return found
     },
     async revoke(token) {
       const h = digest(token).toString('hex')
       st.tokens = st.tokens.filter((t) => t.h !== h)
+      prune()
       await persist()
     },
     idle: q.idle,
@@ -515,7 +524,9 @@ export async function createApp(options = {}) {
       return sendJson(res, 404, { error: 'Not found' })
     } catch (e) {
       if (e instanceof HttpError) sendJson(res, e.status, { error: e.message }, e.close ? { Connection: 'close' } : {})
-      else {
+      else if (e?.code === 'ECONNRESET' || e?.code === 'ERR_STREAM_PREMATURE_CLOSE' || e?.message === 'aborted') {
+        // The client hung up mid-request: nobody to answer and nothing to fix, so no log line.
+      } else {
         console.error(e) // message and stack only: request headers and bodies are never logged
         if (!res.headersSent) sendJson(res, 500, { error: 'Server error' })
       }
@@ -539,7 +550,14 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     console.error(`start-deck: ${e.message}`)
     process.exit(1)
   }
-  const app = await createApp({ pin: cfg.pin, dataDir: cfg.dataDir, ipHeader: cfg.ipHeader, trusted: cfg.trusted })
+  let app
+  try {
+    app = await createApp({ pin: cfg.pin, dataDir: cfg.dataDir, ipHeader: cfg.ipHeader, trusted: cfg.trusted })
+  } catch (e) {
+    // One line instead of a stack trace, so a container with a bad volume does not restart in a noisy loop.
+    console.error(`start-deck: cannot use STARTDECK_DATA_DIR ${cfg.dataDir} (${e.code ?? e.message})`)
+    process.exit(1)
+  }
   const server = createServer(app.handler)
   server.requestTimeout = 10_000
   server.headersTimeout = 10_000

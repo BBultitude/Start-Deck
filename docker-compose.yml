@@ -1,7 +1,7 @@
 services:
   start-deck:
     build: .
-    image: ghcr.io/bbultitude/start-deck:edge
+    image: ghcr.io/bbultitude/start-deck:latest
     restart: unless-stopped
     # Never publish this port beyond localhost; put a TLS-terminating edge in front (see README).
     ports:
