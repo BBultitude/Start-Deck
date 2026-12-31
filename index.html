@@ -1,0 +1,1708 @@
+<!DOCTYPE html>
+<html lang="en-AU" data-theme="classic">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- img-src allows http/https only so the opt-in "Show site icons" setting can work; connect-src 'self' lets optional sync talk to the server that served this page and nothing else. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: http: https:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Start-Deck</title>
+<link rel="icon" href="data:,">
+<script>try{if(localStorage.getItem('launcher.theme')==='core')document.documentElement.dataset.theme='core'}catch(e){}</script>
+<style>
+:root{
+  --bg:#012456;--card:#01306e;--card-hover:#013f8a;--titlebar:#013a78;--border:#0d47a1;--border-warm:#1565c0;--ctl:#4a84ce;
+  --fg:#eeedf0;--mid:#b0c8e8;--dim:#a0b8dd;--amber:#f5c518;--amber-hi:#ffe033;--cyan:#00d8d8;--ok:#4ec94a;--err:#ff9aa3;
+  --field:#01193f;--on-amber:#012456;--focus:#f5c518;--grid:rgba(255,255,255,.03);--glow:rgba(0,216,216,.07);
+  --mono:"JetBrains Mono","Cascadia Mono",Consolas,"DejaVu Sans Mono",monospace;
+}
+:root[data-theme="core"]{
+  --bg:#0c0c0c;--card:#161616;--card-hover:#222222;--titlebar:#1a1a1a;--border:#2a2a2a;--border-warm:#3a3a3a;--ctl:#808080;
+  --mid:#c4c4c4;--dim:#a0a0a0;--ok:#16c60c;--field:#000000;--on-amber:#0c0c0c;--grid:rgba(255,255,255,.02);--glow:rgba(0,0,0,0)
+}
+*{box-sizing:border-box}
+html{font-size:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:1rem/1.5 var(--mono)}
+body::before,body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1}
+body::before{background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:44px 44px}
+body::after{background:radial-gradient(ellipse 60% 40% at 15% 0,var(--glow),transparent 70%)}
+a{color:var(--cyan)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:-999px;top:0;background:var(--amber);color:var(--on-amber);padding:.5rem}
+.skip:focus{left:0;z-index:10}
+.dim{color:var(--dim)}
+.err{color:var(--err)}
+.ok{color:var(--ok)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+button,select,input{font:inherit}
+.titlebar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 1rem;min-height:30px;padding:.15rem 1.25rem;background:var(--titlebar);border-bottom:1px solid var(--border);font-size:.85rem}
+.wtitle{color:var(--fg)}
+.tbr{display:flex;align-items:center;gap:.75rem}
+.syncbtn{background:transparent;color:var(--fg);border:1px solid transparent;padding:0 .5rem;min-height:1.5rem;cursor:pointer;border-radius:0;font-size:inherit;white-space:nowrap}
+.syncbtn:hover{border-color:var(--amber);color:var(--amber)}
+.syncbtn[aria-disabled="true"]{color:var(--dim);cursor:help}
+.syncbtn[data-s="ok"] .sg{color:var(--ok)}
+.syncbtn[data-s="offline"] .sg,.syncbtn[data-s="paused"] .sg,.syncbtn[data-s="conflict"] .sg{color:var(--amber)}
+.syncbtn[data-s="error"] .sg{color:var(--err)}
+.wclock{color:var(--mid)}
+.page{padding:1rem 1.25rem 3rem}
+.btn,.tb,.chev,.name,.add{background:transparent;color:var(--fg);border:1px solid var(--border-warm);padding:.15rem .6rem;cursor:pointer;border-radius:0}
+.btn{min-height:2rem}
+.btn:hover,.add:hover,.chev:hover{border-color:var(--amber);color:var(--amber)}
+.btn.primary{background:var(--amber);color:var(--on-amber);border-color:var(--amber);text-transform:uppercase;letter-spacing:.12em;font-weight:bold}
+.btn.primary:hover{background:var(--amber-hi);border-color:var(--amber-hi);color:var(--on-amber);box-shadow:0 0 .8rem rgba(245,197,24,.45)}
+.btn.big{font-size:1.1rem;padding:.6rem 1.2rem}
+.top{display:flex;flex-wrap:wrap;gap:.75rem 1.5rem;align-items:flex-start;justify-content:space-between;margin-bottom:.75rem}
+.searches{display:flex;flex-direction:column;gap:.5rem;flex:1 1 100%;min-width:0}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .5rem;min-width:0}
+.prompt{white-space:nowrap;color:var(--cyan)}
+#q,#gq{flex:1 1 12rem;min-width:0;background:var(--field);color:var(--fg);border:1px solid var(--ctl);padding:.3rem .5rem;caret-color:var(--amber)}
+.gbar{padding:.3rem .5rem;border:1px solid var(--ctl);background:var(--field)}
+.gbar:focus-within{border-color:var(--amber)}
+#gq{flex:1 1 8rem;border:0;background:transparent;padding:.15rem .25rem}
+#q::placeholder,#gq::placeholder,.dlgf input::placeholder{color:var(--dim)}
+.tools{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+details.opts{position:relative}
+details.opts summary{cursor:pointer;color:var(--cyan)}
+#opts{display:flex;flex-direction:column;gap:.4rem;margin-top:.4rem;padding:.6rem;border:1px solid var(--border-warm);background:var(--card)}
+#opts label{display:block}
+#opts select{width:100%;margin-top:.2rem;background:var(--field);color:var(--fg);border:1px solid var(--ctl);padding:.3rem .5rem}
+.divider{display:flex;align-items:center;gap:.6rem;margin:0 0 1rem}
+.divider span{flex:1;height:1px;background:var(--border-warm)}
+.divider i{width:.5rem;height:.5rem;background:var(--amber);transform:rotate(45deg)}
+.banner{border:1px solid var(--border-warm);background:var(--card);padding:.5rem .75rem;margin:0 0 .75rem;display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center}
+.banner.err{border-color:var(--err)}
+.banner p{margin:0}
+#cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:1.5rem;align-items:start;outline:none}
+.col{min-width:0}
+.empty{grid-column:1/-1}
+.dir{display:flex;align-items:center;gap:.4rem;border-bottom:1px solid var(--border);padding-bottom:.3rem;margin-bottom:.5rem}
+.dir h2{margin:0;font-size:1rem;font-weight:normal;flex:1;min-width:0;line-height:1.3;display:flex;align-items:baseline;gap:.4rem}
+.dir h2::before{content:"";flex:none;width:.9rem;height:2px;background:var(--amber);align-self:center}
+.pfx{flex:none;color:var(--dim);font-size:.85rem;white-space:nowrap}
+.name{display:block;border:0;padding:0;color:var(--fg);font-weight:bold;text-decoration:underline dotted;text-underline-offset:3px;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+.name:hover{color:var(--amber);text-decoration-style:solid}
+.name-input{background:var(--field);color:var(--fg);border:1px solid var(--ctl);padding:0 .3rem;width:12rem;max-width:100%}
+.count{color:var(--dim);white-space:nowrap;font-size:.85rem}
+.chev{padding:.05rem .45rem;min-width:2rem}
+.grip{cursor:grab;color:var(--dim);padding:0 .3rem;user-select:none}
+.tiles{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,16rem),1fr));gap:.3rem}
+.tiles[hidden]{display:none}
+.tile{display:flex;align-items:center;gap:.25rem;border:1px solid var(--border);background:var(--card);position:relative;min-width:0}
+.tile:hover,.tile:focus-within{background:var(--card-hover);border-color:var(--amber);box-shadow:inset 3px 0 0 var(--amber)}
+.tile:has(:focus-visible){outline:3px solid var(--focus);outline-offset:2px}
+.lnk,.lnk-off{display:flex;align-items:center;gap:.6rem;flex:1;min-width:0;padding:.3rem .4rem .3rem .6rem;text-decoration:none;color:var(--cyan)}
+.lnk:focus-visible{outline:none}
+.lnk-off{color:var(--dim);cursor:not-allowed}
+.tile:hover .ttl,.tile:focus-within .ttl{text-decoration:underline}
+.tt{display:flex;flex-direction:column;min-width:0}
+.ttl,.hst{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hst{font-size:.85rem;color:var(--dim)}
+.ico{flex:none;width:1.8rem;height:1.8rem;display:grid;place-items:center;background:hsl(var(--h,200) 45% 28%);color:#fff;font-weight:bold;position:relative;overflow:hidden}
+.ico img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}
+.tb{flex:none;min-width:2rem;min-height:2rem;padding:0;border-color:transparent;color:var(--dim)}
+.tile:hover .tb,.tile:focus-within .tb,.tb:hover{color:var(--fg)}
+.tile .tb:focus-visible{outline:2px solid var(--amber-hi);outline-offset:-3px}
+.tile.dragging{opacity:.4}
+.drop-before::before,.drop-after::after{content:"█";color:var(--amber);position:absolute;left:-.9rem;top:50%;transform:translateY(-50%);line-height:1}
+.drop-end{outline:2px dashed var(--amber);outline-offset:4px}
+.add{display:block;width:100%;border-style:dashed;text-align:left;padding:.3rem .5rem;margin-top:.1rem;color:var(--mid)}
+.add.col-drop{outline:2px dashed var(--amber)}
+.foot{margin-top:2rem;display:flex;flex-wrap:wrap;gap:.75rem 1.5rem;align-items:center}
+.empty{text-align:center;padding:3rem 1rem}
+#toasts{position:fixed;right:1rem;bottom:1rem;display:flex;flex-direction:column;gap:.5rem;max-width:min(30rem,calc(100vw - 2rem));z-index:20}
+.toast{background:var(--card);border:2px solid var(--border-warm);padding:.5rem .75rem;display:flex;gap:.75rem;align-items:center;justify-content:space-between}
+.toast.error{border-color:var(--err);color:var(--err)}
+dialog{background:var(--bg);color:var(--fg);border:1px solid var(--ctl);padding:0 1.25rem 1rem;width:min(34rem,calc(100vw - 2rem))}
+dialog::backdrop{background:rgba(0,0,0,.65)}
+dialog h2{margin:0 -1.25rem .75rem;padding:.4rem 1.25rem;background:var(--titlebar);border-bottom:1px solid var(--border);color:var(--amber);font-size:1rem;text-transform:uppercase;letter-spacing:.08em}
+dialog h2::before{content:"// ";content:"// " / ""}
+.dlgf label{display:block;margin-top:.6rem}
+.dlgf input,.dlgf select{width:100%;background:var(--field);color:var(--fg);border:1px solid var(--ctl);padding:.35rem .5rem}
+.dlgf input[aria-invalid="true"]{border-color:var(--err)}
+.dlgf .row{display:flex;gap:.5rem;margin-top:1rem}
+.dlgf p{margin:.4rem 0 0;font-size:.9rem}
+.dlgf .pinrow{display:flex;gap:.5rem;align-items:center}
+.dlgf .pinrow input{flex:1;min-width:0;letter-spacing:.2em}
+.dlgf .pinrow .btn{flex:none}
+.btn[aria-disabled="true"]{opacity:.6;cursor:not-allowed}
+.dchoices{display:flex;flex-wrap:wrap;gap:.75rem 1.5rem;flex:1 1 100%;margin-top:.5rem}
+.dchoice{flex:1 1 14rem;min-width:0}
+.dchoice p{margin:.25rem 0 0;font-size:.85rem}
+.banner .msg{flex:1 1 100%}
+.sbanner .btn+.btn{margin-left:.25rem}
+@media (hover:none){.tb{color:var(--cyan);border-color:var(--border-warm)}}
+@media (max-width:40rem){#slashhint,.ghost,.wclock,.pfx{display:none}.page{padding:.75rem .75rem 3rem}.titlebar{padding:.15rem .75rem}.gbar .prompt{flex-basis:100%}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (forced-colors:active){
+  body::before,body::after{display:none}
+  .tile{border:1px solid CanvasText}
+  .tile:hover,.tile:focus-within{border-color:Highlight;outline:3px solid Highlight;outline-offset:-4px;box-shadow:none} /* keep system text colours; cue is the Highlight frame */
+  .tile:has(:focus-visible){outline-color:Highlight}
+  .btn.primary{border:1px solid ButtonText}
+  .divider span,.divider i,.dir h2::before{background:CanvasText}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#cols">Skip to links</a>
+<div class="titlebar"><span class="wtitle">Windows PowerShell</span><span class="tbr"><button type="button" class="syncbtn" id="syncBtn" data-act="sync-open" data-fid="syncbtn" aria-label="Sync status"><span class="sg" aria-hidden="true"></span><span class="slbl" aria-hidden="true"></span><span class="stm" aria-hidden="true"></span></button><span class="wclock" id="clock" aria-hidden="true"></span></span></div>
+<div class="page">
+<noscript><p class="err">ERROR: Start-Deck needs JavaScript to run.</p></noscript>
+<header class="top">
+  <div class="searches">
+    <div class="bar" role="search" aria-label="Filter links">
+      <label class="prompt" for="q"><span aria-hidden="true">PS BB:\&gt;</span><span class="sr">Filter links</span></label>
+      <input id="q" type="text" autocomplete="off" spellcheck="false" placeholder="filter your links, Enter opens the first match">
+      <span id="slashhint" class="dim">/ filter · g Google</span>
+    </div>
+    <div class="bar gbar" id="gsearch" role="search" aria-label="Search Google (google.com.au)">
+      <label class="prompt" for="gq"><span aria-hidden="true">PS BB:\&gt; Start-Process</span> <span id="ghost" class="dim ghost" aria-hidden="true">google.com.au</span><span class="sr">Search Google</span></label>
+      <input id="gq" type="text" autocomplete="off" spellcheck="false" placeholder="search the web, Enter to go">
+      <button type="button" class="btn primary" data-act="gsearch">Search</button>
+    </div>
+  </div>
+  <div class="tools">
+    <span class="dim">Backup:</span>
+    <button type="button" class="btn" data-act="export" title="Export-Json">Export backup</button>
+    <button type="button" class="btn" data-act="import" title="Import-Json">Import backup</button>
+    <button type="button" class="btn" data-act="theme" id="themeBtn" title="Set-Theme"></button>
+    <details class="opts"><summary>Options</summary><div id="opts"></div></details>
+  </div>
+  <input type="file" id="file" accept=".json,application/json" class="sr" tabindex="-1" aria-hidden="true">
+</header>
+<div class="divider" aria-hidden="true"><span></span><i></i><span></span></div>
+<div id="banners"></div>
+<div id="syncBanners"></div>
+<main>
+  <div id="cols" tabindex="-1"></div>
+  <div class="foot" id="foot"></div>
+</main>
+</div>
+<div id="toasts" role="status" aria-live="polite"></div>
+<div id="live" class="sr" role="status" aria-live="polite"></div>
+<dialog id="sdlg" aria-labelledby="sdT">
+  <form id="sform" class="dlgf" novalidate>
+    <h2 id="sdT"></h2>
+    <div id="sbody"></div>
+  </form>
+</dialog>
+<dialog id="dlg" aria-labelledby="dlgT">
+  <form id="dform" class="dlgf" novalidate>
+    <h2 id="dlgT"></h2>
+    <label for="fUrl">URL</label>
+    <input id="fUrl" type="text" inputmode="url" autocomplete="off" spellcheck="false" aria-describedby="fErr fHint">
+    <p id="fHint" class="dim">https:// is added if you leave it out. Type http:// for plain-http sites such as localhost.</p>
+    <label for="fTitle">Title (optional, defaults to the site name)</label>
+    <input id="fTitle" type="text" maxlength="200" autocomplete="off">
+    <label for="fCol">Collection</label>
+    <select id="fCol"></select>
+    <div id="posRow"><label for="fPos">Position in collection</label><input id="fPos" type="number" min="1" step="1"></div>
+    <p id="fErr" class="err" role="alert"></p>
+    <div class="row"><button type="submit" class="btn primary">Save</button><button type="button" class="btn" data-act="dlg-cancel">Cancel</button></div>
+  </form>
+</dialog>
+<script>
+(function(){
+'use strict';
+
+/* ---------- 1. constants and util ---------- */
+var KEY='launcher.v1',PREV=KEY+'.prev',CORRUPT=KEY+'.corrupt',SET='launcher.settings',THEME='launcher.theme',LASTX='launcher.lastExport',FIRSTRUN='launcher.firstRunDismissed';
+var UNDO_MS=15000,MAX_COLS=200,MAX_LINKS=2000,MAX_NAME=60,MAX_TITLE=200,MAX_IMPORT=2*1024*1024;
+var BIDI=/[\u202A-\u202E\u2066-\u2069]/g; // bidi controls can disguise text; stripped from every name and title
+var TEST=/[?&]test(?:&|=|$)/.test(location.search);
+var seq=0;
+function uid(){return Date.now().toString(36)+(seq++).toString(36)+Math.random().toString(36).slice(2,8)}
+function $(id){return document.getElementById(id)}
+function el(tag,props){
+  var e=document.createElement(tag),k;
+  if(props)for(k in props){
+    var v=props[k];
+    if(v==null||v===false)continue;
+    if(k==='text')e.textContent=v;
+    else if(k==='class')e.className=v;
+    else if(k==='value')e.value=v;
+    else if(k==='on'){for(var ev in v)e.addEventListener(ev,v[ev])}
+    else e.setAttribute(k,v===true?'':v);
+  }
+  for(var i=2;i<arguments.length;i++){var c=arguments[i];if(c==null||c===false)continue;e.appendChild(typeof c==='string'?document.createTextNode(c):c)}
+  return e;
+}
+function hostOf(url){try{return new URL(url).hostname.replace(/^www\./,'')}catch(e){return ''}}
+function hue(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%360;return h}
+function looksLikeUrl(s){return /^[a-z][a-z0-9+.-]*:\/\/\S+$/i.test(s)||/^(localhost|[\w-]+(\.[\w-]+)+)(:\d+)?([\/?#]\S*)?$/i.test(s)}
+function sameUrl(a,b){return a.replace(/\/$/,'')===b.replace(/\/$/,'')}
+
+// Returns {ok:true,url,host} or {ok:false,error}. Parsed with new URL(); only http(s) survive.
+function normaliseUrl(raw){
+  var s=String(raw==null?'':raw).trim();
+  if(!s)return{ok:false,error:'Enter a URL.'};
+  if(s.length>2048)return{ok:false,error:'That URL is too long.'};
+  if(/\s/.test(s))return{ok:false,error:'URLs cannot contain spaces.'}; // the parser silently encodes spaces in hosts
+  if(/^(javascript|data|vbscript|file|blob|about|mailto|ftp):/i.test(s))return{ok:false,error:'Only http and https links are allowed.'};
+  var c=s;
+  if(!/^[a-z][a-z0-9+.-]*:\/\//i.test(c))c=(c.slice(0,2)==='//'?'https:':'https://')+c;
+  var u;
+  try{u=new URL(c)}catch(e){return{ok:false,error:'That does not look like a valid URL.'}}
+  if(u.protocol!=='http:'&&u.protocol!=='https:')return{ok:false,error:'Only http and https links are allowed.'};
+  if(!u.hostname)return{ok:false,error:'That URL has no site name.'};
+  if(u.username||u.password)return{ok:false,error:'Links containing a username or password are not allowed.'};
+  return{ok:true,url:u.href,host:u.hostname};
+}
+
+/* ---------- 2. state and persistence ---------- */
+function memStore(){var m={};return{getItem:function(k){return Object.prototype.hasOwnProperty.call(m,k)?m[k]:null},setItem:function(k,v){m[k]=String(v)},removeItem:function(k){delete m[k]}}}
+function realStore(){
+  try{var s=window.localStorage;s.getItem(KEY);return s}
+  catch(e){return{getItem:function(){throw e},setItem:function(){throw e},removeItem:function(){throw e}}}
+}
+var S=TEST?memStore():realStore();
+var state={v:1,collections:[]};
+var settings={icons:false,newTab:false,keys:true,hintOff:false,gdomain:'com.au'};
+// Google site suffixes (not whole domains); anything else falls back to com.au.
+var GSUF=['com.au','com','co.nz','co.uk','ca','ie','co.za','com.sg','co.in','de','fr','co.jp'];
+var GNAME={'com.au':'Australia','com':'Global (US)','co.nz':'New Zealand','co.uk':'United Kingdom','ca':'Canada','ie':'Ireland','co.za':'South Africa','com.sg':'Singapore','co.in':'India','de':'Germany','fr':'France','co.jp':'Japan'};
+function googleUrl(q,suffix){
+  q=String(q==null?'':q).trim();
+  if(!q)return '';
+  return 'https://www.google.'+(GSUF.indexOf(suffix)>=0?suffix:'com.au')+'/search?q='+encodeURIComponent(q);
+}
+var ui={query:'',renaming:null,drag:null,drop:null,saveError:false,corrupt:false,rawCorrupt:'',toasts:[],lastCol:null,
+  focusFid:null,opener:null,pending:false,dlg:null,dupOk:false,firstUrl:null,justDragged:false};
+
+function seed(){return{v:1,collections:[{id:uid(),name:'Start',collapsed:false,links:[
+  {id:uid(),title:'GitHub',url:'https://github.com/'},
+  {id:uid(),title:'Wikipedia',url:'https://www.wikipedia.org/'},
+  {id:uid(),title:'MDN Web Docs',url:'https://developer.mozilla.org/'}]}]}}
+
+function bad(m){return{ok:false,error:m}}
+// Rebuilds a fresh object from known fields only (never merges); used for load and import.
+function validateState(o,regen){
+  if(!o||typeof o!=='object'||Array.isArray(o))return bad('That is not a Start-Deck backup.');
+  if(typeof o.v==='number'&&o.v>1)return bad('That backup is from a newer version of Start-Deck.');
+  if(!Array.isArray(o.collections))return bad('The backup has no collections list.');
+  if(o.collections.length>MAX_COLS)return bad('The backup has too many collections.');
+  var seen=new Set(),skipped=0,total=0,out={v:1,collections:[]};
+  function id(x){
+    if(!regen&&typeof x==='string'&&x&&x.length<=64&&!seen.has(x)){seen.add(x);return x}
+    var n;do{n=uid()}while(seen.has(n));seen.add(n);return n;
+  }
+  o.collections.forEach(function(c){
+    if(!c||typeof c!=='object'||Array.isArray(c)||typeof c.name!=='string'||!Array.isArray(c.links)){skipped++;return}
+    var col={id:id(c.id),name:c.name.replace(BIDI,'').trim().slice(0,MAX_NAME)||'Untitled',collapsed:c.collapsed===true,links:[]};
+    c.links.forEach(function(l){
+      if(total>=MAX_LINKS||!l||typeof l!=='object'||typeof l.url!=='string'){skipped++;return}
+      var n=normaliseUrl(l.url);
+      if(!n.ok){skipped++;return}
+      var t0=typeof l.title==='string'?l.title.replace(BIDI,'').trim():'';
+      col.links.push({id:id(l.id),title:(t0||hostOf(n.url)).slice(0,MAX_TITLE),url:n.url});total++;
+    });
+    out.collections.push(col);
+  });
+  return{ok:true,data:out,prefs:cleanPrefs(o.prefs),skipped:skipped};
+}
+// Synced preferences: known fields only, each checked; null when none are valid.
+function cleanPrefs(p){
+  if(!p||typeof p!=='object'||Array.isArray(p))return null;
+  var o={},n=0;
+  if(p.theme==='classic'||p.theme==='core'){o.theme=p.theme;n++}
+  if(typeof p.gdomain==='string'&&GSUF.indexOf(p.gdomain)>=0){o.gdomain=p.gdomain;n++}
+  ['icons','newTab','keys','hintOff'].forEach(function(k){if(typeof p[k]==='boolean'){o[k]=p[k];n++}});
+  return n?o:null;
+}
+function safeGet(k){try{return S.getItem(k)}catch(e){return null}}
+function safeSet(k,v){try{S.setItem(k,v);return true}catch(e){return false}}
+function readRaw(){try{return{ok:true,v:S.getItem(KEY)}}catch(e){return{ok:false}}}
+function load(){
+  var r=readRaw();
+  if(!r.ok){ui.saveError=true;state=seed();return 'unavailable'}
+  if(r.v==null){state=seed();save();patchMeta(function(m){m.rev=null;m.dirty=false;m.untouched=true});return 'new'} // re-seed guard: a seed is never pushed over real data
+  var p;
+  try{p=JSON.parse(r.v)}catch(e){return corrupt(r.v)}
+  var v=validateState(p,false);
+  if(!v.ok)return corrupt(r.v);
+  state=v.data;return 'ok';
+}
+function corrupt(raw){safeSet(CORRUPT,raw);ui.corrupt=true;ui.rawCorrupt=raw;state=seed();return 'corrupt'}
+function save(){
+  if(ui.corrupt)return false;
+  try{S.setItem(KEY,JSON.stringify(state));ui.saveError=false;return true}
+  catch(e){ui.saveError=true;return false}
+}
+function refresh(){ // pick up changes made by another tab before applying ours
+  if(ui.corrupt)return;
+  var r=readRaw();
+  if(!r.ok||r.v==null)return;
+  try{var v=validateState(JSON.parse(r.v),false);if(v.ok)state=v.data}catch(e){}
+}
+function commit(){save();render();markEdit(false);schedulePush()}
+// Preference edits (theme, locale, toggles): sync like links, but never make an untouched seed look edited.
+function commitPrefs(){saveSettings();safeSet(THEME,currentPrefs().theme);markEdit(true);schedulePush()}
+function mutate(fn){refresh();var r=fn(state);commit();return r}
+function loadSettings(){
+  try{var o=JSON.parse(safeGet(SET));if(o&&typeof o==='object')['icons','newTab','keys','hintOff'].forEach(function(k){if(typeof o[k]==='boolean')settings[k]=o[k]});if(o&&typeof o.gdomain==='string'&&GSUF.indexOf(o.gdomain)>=0)settings.gdomain=o.gdomain}catch(e){}
+}
+function saveSettings(){safeSet(SET,JSON.stringify(settings))}
+
+/* ---------- 2b. sync core (no visible UI: TASK-006 draws it; tests and the UI use window.StartDeck) ---------- */
+// launcher.sync is per device: {token, rev, dirty, edit, last, untouched}. Never exported, imported or synced.
+// Local-first: every edit is saved to localStorage before anything here runs; the UI never waits on the network.
+var META='launcher.sync',LOST=KEY+'.lost';
+var net={fetch:function(u,o){return window.fetch(u,o)}}; // replaceable in the self-check
+var sy=ui.sync={status:'off',msg:'',until:0,conflict:null,probe:'unknown',force:false,q:Promise.resolve(),sq:null,pushTimer:null};
+
+function readMeta(){
+  var m={token:'',rev:null,dirty:false,edit:0,last:0,untouched:false};
+  try{
+    var o=JSON.parse(safeGet(META));
+    if(o&&typeof o==='object'){
+      if(typeof o.token==='string'&&o.token.length<=200)m.token=o.token;
+      if(typeof o.rev==='string'&&o.rev.length<=64)m.rev=o.rev;
+      m.dirty=o.dirty===true;m.untouched=o.untouched===true;
+      if(Number.isFinite(o.edit))m.edit=o.edit;
+      if(Number.isFinite(o.last))m.last=o.last;
+    }
+  }catch(e){}
+  return m;
+}
+function patchMeta(fn){var m=readMeta();fn(m);safeSet(META,JSON.stringify(m));return m} // always read fresh: other tabs write it too
+function markEdit(keepUntouched){
+  if(ui.corrupt)return;
+  patchMeta(function(m){m.edit++;m.dirty=true;if(!keepUntouched)m.untouched=false});
+}
+function setStatus(st,msg){sy.status=st;sy.msg=msg||'';document.documentElement.dataset.sync=st;renderSync()}
+
+function currentPrefs(){return{theme:document.documentElement.dataset.theme==='core'?'core':'classic',gdomain:settings.gdomain,newTab:settings.newTab,icons:settings.icons,keys:settings.keys,hintOff:settings.hintOff}}
+function applyPrefs(p){ // never calls commit(): adopting server data must not look like an edit
+  if(!p)return;
+  ['icons','newTab','keys','hintOff'].forEach(function(k){if(typeof p[k]==='boolean')settings[k]=p[k]});
+  if(typeof p.gdomain==='string'&&GSUF.indexOf(p.gdomain)>=0)settings.gdomain=p.gdomain;
+  saveSettings();
+  if(p.theme==='classic'||p.theme==='core'){document.documentElement.dataset.theme=p.theme;safeSet(THEME,p.theme)}
+}
+function localDoc(){return{v:1,collections:state.collections,prefs:currentPrefs()}}
+
+/* pure helpers */
+function canon(v){ // same key-sorted JSON as the server, so "same" means the same on both sides
+  if(Array.isArray(v))return '['+v.map(canon).join(',')+']';
+  if(v&&typeof v==='object')return '{'+Object.keys(v).sort().map(function(k){return JSON.stringify(k)+':'+canon(v[k])}).join(',')+'}';
+  return JSON.stringify(v);
+}
+function viewless(d){return d.collections.map(function(c){return{id:c.id,name:c.name,links:c.links}})}
+function sameContent(a,b){return canon(viewless(a))===canon(viewless(b))} // ignores collapsed and prefs
+function sameAll(a,b){return canon(a)===canon(b)}
+function countLinks(d){return d.collections.reduce(function(n,c){return n+c.links.length},0)}
+function linkMap(d){var m=Object.create(null);d.collections.forEach(function(c){c.links.forEach(function(l){m[l.id]=l.title+'\n'+l.url})});return m}
+function diffCount(a,b){var x=linkMap(a),y=linkMap(b),n=0,k;for(k in x)if(x[k]!==y[k])n++;for(k in y)if(!(k in x))n++;return n}
+// The single entry for server data: only a fully valid, fully understood document is ever adopted.
+function acceptRemote(doc){
+  if(!doc||typeof doc!=='object'||doc.v!==1)return null;
+  var v=validateState(doc,false);
+  if(!v.ok||v.skipped>0)return null;
+  var d={v:1,collections:v.data.collections};
+  if(v.prefs)d.prefs=v.prefs;
+  return d;
+}
+// L={corrupt,untouched,dirty,rev,doc}  S={status:'ok'|'empty'|'unreadable',rev,doc}
+// -> none | push | adopt | adopt-quiet | conflict | offer-upload | reset | unreadable
+function planSync(L,S_){
+  if(L.corrupt)return 'none'; // never pull or push over damaged local data
+  if(S_.status==='unreadable')return 'unreadable';
+  if(S_.status==='empty')return L.untouched?'none':(L.rev!==null?'reset':'offer-upload'); // never an empty adopt
+  if(L.rev!==null&&L.rev===S_.rev)return L.dirty?'push':'none';
+  if(sameContent(L.doc,S_.doc))return 'adopt-quiet';
+  if(L.untouched)return 'adopt';
+  if(L.rev===null)return 'conflict'; // first connect and both sides have data
+  return L.dirty?'conflict':'adopt';
+}
+
+/* network: a reply that is not JSON (a proxy's HTML page, a server without the API) is never trusted */
+async function api(method,path,body,ctl){ // ctl: optional AbortController so the PIN dialog can cancel a login
+  ctl=ctl||new AbortController();var tm=setTimeout(function(){ctl.abort()},15000),m=readMeta();
+  var h={Accept:'application/json'};
+  if(m.token)h.Authorization='Bearer '+m.token;
+  var o={method:method,headers:h,cache:'no-store',credentials:'omit',signal:ctl.signal};
+  if(body!==undefined){h['Content-Type']='application/json';o.body=JSON.stringify(body)}
+  try{
+    var r=await net.fetch(path,o),txt=await r.text(),j=null;
+    try{j=JSON.parse(txt)}catch(e){}
+    if(!j||typeof j!=='object'||Array.isArray(j))return{kind:'offline',why:'body'};
+    return{kind:'http',status:r.status,json:j,retry:parseInt(r.headers.get('Retry-After'),10)||0};
+  }catch(e){return{kind:'offline',why:'net'}}
+  finally{clearTimeout(tm)}
+}
+function failFrom(r){ // maps a failed reply to a status; true if it did
+  if(r.kind==='offline'){setStatus('offline');return true}
+  if(r.status===401){patchMeta(function(m){m.token=''});setStatus('signin');return true} // token only: rev and dirty are kept
+  if(r.status===429){sy.until=Date.now()+(r.retry||60)*1000;setStatus('paused');return true}
+  if(r.status<200||r.status>=400){setStatus('error',typeof r.json.error==='string'?r.json.error.slice(0,100):'Server error');return true}
+  return false;
+}
+function serverFrom(r){ // GET 200/404 or PUT 409 -> S for planSync, or null after setting a status
+  if(r.kind==='http'&&r.json.empty===true&&r.status===404)return{status:'empty'};
+  if(r.kind==='http'&&r.status===409&&r.json.rev===null)return{status:'empty'};
+  if(r.kind==='http'&&(r.status===200||r.status===409)&&typeof r.json.rev==='string'){
+    var d=acceptRemote(r.json.state);
+    return d?{status:'ok',rev:r.json.rev,doc:d}:{status:'unreadable',rev:r.json.rev};
+  }
+  if(!failFrom(r))setStatus('error','Unexpected reply from the server.');
+  return null;
+}
+function canSync(){
+  if(ui.saveError)return false;
+  return sy.force||(!TEST&&(location.protocol==='http:'||location.protocol==='https:'));
+}
+async function probe(){
+  if(sy.probe==='yes')return true;
+  if(sy.probe==='no')return false;
+  var r=await api('GET','/api/health');
+  if(r.kind==='offline'){if(r.why==='body'){sy.probe='no';setStatus('off')}else setStatus('offline');return false}
+  if(r.status===200&&r.json.ok===true){sy.probe='yes';return true}
+  if(r.status>=500||r.status===429){setStatus('error','The sync server is busy.');return false}
+  sy.probe='no';setStatus('off');return false;
+}
+
+/* pull and push: one at a time, so a pull can never plan from a copy that a push has just replaced */
+function exclusive(fn){var p=sy.q.then(fn,fn);sy.q=p.catch(function(){});return p}
+function syncNow(){
+  if(sy.sq)return sy.sq;
+  sy.sq=exclusive(function(){sy.sq=null;return doSync().catch(function(){setStatus('error','Sync failed.')})});
+  return sy.sq;
+}
+function pushNow(){return exclusive(pushLoop).catch(function(){setStatus('error','Sync failed.')})}
+function schedulePush(){
+  clearTimeout(sy.pushTimer);
+  if(!canSync()||!readMeta().token)return;
+  sy.pushTimer=setTimeout(function(){pushNow()},1000);
+}
+function localSnapshot(){
+  refresh(); // another tab may have saved since
+  var m=readMeta();
+  return{corrupt:ui.corrupt,untouched:m.untouched,dirty:m.dirty,rev:m.rev,doc:localDoc()};
+}
+async function doSync(){
+  if(!canSync()||!(await probe()))return;
+  if(!readMeta().token){setStatus('signin');return}
+  if(sy.status==='paused'&&Date.now()<sy.until)return;
+  var S_=serverFrom(await api('GET','/api/config'));
+  if(S_)await applyPlan(S_);
+}
+// Everything after the network call is synchronous: the plan is made from the local copy as it is now and applied at once.
+async function applyPlan(S_){
+  var L=localSnapshot();
+  if(L.corrupt){setStatus('error','Your local links are damaged, so sync is paused.');return}
+  var plan=planSync(L,S_);
+  if(plan==='none'){sy.conflict=null;setStatus('ok');return}
+  if(plan==='push')return pushLoop();
+  if(plan==='adopt'||plan==='adopt-quiet'){
+    if(busy()){ui.pullPending=true;setStatus('ok');return} // a rename, drag or dialog in progress is never disturbed
+    sy.conflict=null;
+    adoptServer(S_,L,'auto');return;
+  }
+  sy.conflict={kind:plan==='conflict'&&L.rev===null?'first':plan,server:S_,counts:{local:countLinks(L.doc),server:S_.doc?countLinks(S_.doc):0,localCols:L.doc.collections.length,serverCols:S_.doc?S_.doc.collections.length:0}};
+  setStatus('conflict');
+}
+// The only place server data enters. It never calls commit(), so adopting cannot mark this computer dirty (no ping-pong).
+function adoptServer(S_,L,mode){
+  var n=diffCount(L.doc,S_.doc),d=S_.doc;
+  state.collections=d.collections;
+  if(!save()){refresh();setStatus('error','Could not save the synced links on this computer.');return false}
+  applyPrefs(d.prefs);
+  patchMeta(function(m){m.rev=S_.rev;m.dirty=false;m.untouched=false;m.last=Date.now()});
+  setStatus('ok');
+  reloadFromStorage();
+  if(L.rev===null)pushToast('Loaded '+plural(countLinks(d),'link')+' in '+plural(d.collections.length,'collection')+'.');
+  else if(mode==='chosen')pushToast('Loaded the synced copy. Your previous links are kept as a safety copy.');
+  else if(n>0)pushToast('Updated from another computer: '+plural(n,'link')+' changed.');
+  return true;
+}
+async function pushLoop(){for(var i=0;i<5;i++){if(!(await doPush()))return}}
+async function doPush(){ // true when more is waiting to be sent
+  if(!canSync()||sy.conflict||!(await probe()))return false;
+  var m=readMeta();
+  if(!m.token||!m.dirty||m.untouched||ui.corrupt)return false;
+  refresh();
+  var doc=localDoc(),sent=m.edit;
+  setStatus('syncing');
+  var r=await api('PUT','/api/config',{baseRev:m.rev,state:doc});
+  if(r.kind==='http'&&r.status===200&&typeof r.json.rev==='string'){
+    var m2=patchMeta(function(x){x.rev=r.json.rev;x.dirty=x.edit!==sent;x.last=Date.now()}); // an edit made while sending stays dirty
+    setStatus('ok');return m2.dirty;
+  }
+  if(r.kind==='http'&&r.status===409){
+    var S_=serverFrom(r);
+    if(!S_)return false;
+    if(S_.status==='ok'&&sameAll(S_.doc,doc)){var m3=patchMeta(function(x){x.rev=S_.rev;x.dirty=x.edit!==sent});setStatus('ok');return m3.dirty}
+    await applyPlan(S_);return false;
+  }
+  if(!failFrom(r))setStatus('error','Unexpected reply from the server.');
+  return false;
+}
+
+/* connect, disconnect and resolve (the UI in TASK-006 calls these) */
+async function signIn(pin,o){ // o: {noSync, ctl} (the PIN dialog closes before it pulls)
+  pin=String(pin==null?'':pin);
+  if(!/^\d{6}$/.test(pin))return{ok:false,error:'Enter the 6-digit PIN.'};
+  if(!canSync()||!(await probe()))return{ok:false,error:'Sync is not available here.'};
+  var r=await api('POST','/api/login',{pin:pin},o&&o.ctl);
+  if(r.kind==='offline')return{ok:false,error:'Could not reach the server.'};
+  if(r.status===200&&typeof r.json.token==='string'&&r.json.token){
+    patchMeta(function(m){m.token=r.json.token});sy.conflict=null;
+    if(!(o&&o.noSync))await syncNow();
+    return{ok:true};
+  }
+  if(r.status===429){return{ok:false,error:'Too many attempts. Try again in '+(r.retry||60)+' seconds.',wait:r.retry||60}}
+  if(r.status===401)return{ok:false,error:'That PIN is not right.'};
+  return{ok:false,error:'The server could not sign you in.'};
+}
+async function signOut(){
+  var tok=readMeta().token;
+  patchMeta(function(m){m.token=''});sy.conflict=null;
+  setStatus(sy.probe==='yes'?'signin':'off');
+  if(tok)try{await net.fetch('/api/logout',{method:'POST',headers:{Authorization:'Bearer '+tok},cache:'no-store',credentials:'omit'})}catch(e){}
+}
+function stashLost(side,doc){return safeSet(LOST,JSON.stringify({side:side,at:Date.now(),doc:doc}))}
+function resolveUseServer(){
+  var c=sy.conflict;
+  if(!c||c.server.status!=='ok'||ui.corrupt)return false;
+  if(busy()){pushToast('Finish what you are doing, then try again.');return false}
+  refresh();
+  var L={doc:localDoc(),rev:readMeta().rev};
+  if(!stashLost('local',L.doc)){pushToast('ERROR: could not keep a copy of the links on this computer, so nothing was changed.',null,{kind:'error'});return false}
+  sy.conflict=null;
+  return adoptServer(c.server,L,'chosen');
+}
+function resolveKeepLocal(){ // also uploads to an empty or reset server
+  var c=sy.conflict;
+  if(!c||ui.corrupt)return false;
+  if(c.server.status==='ok'&&!stashLost('server',c.server.doc)){pushToast('ERROR: could not keep a copy of the synced links, so nothing was changed.',null,{kind:'error'});return false}
+  patchMeta(function(m){m.rev=c.server.rev||null;m.dirty=true;m.edit++;m.untouched=false});
+  sy.conflict=null;
+  pushNow();
+  return true;
+}
+function dismissLost(){try{S.removeItem(LOST)}catch(e){}renderSync()}
+function readLost(){try{var o=JSON.parse(safeGet(LOST));return o&&typeof o==='object'&&o.doc?o:null}catch(e){return null}}
+window.StartDeck={
+  signIn:signIn,signOut:signOut,syncNow:syncNow,useServer:resolveUseServer,keepLocal:resolveKeepLocal,uploadLocal:resolveKeepLocal,dismissLost:dismissLost,
+  status:function(){var m=readMeta();return{status:sy.status,msg:sy.msg,until:sy.until,kind:sy.conflict?sy.conflict.kind:null,counts:sy.conflict?sy.conflict.counts:null,signedIn:!!m.token,dirty:m.dirty,rev:m.rev,last:m.last,lost:safeGet(LOST)!==null}}
+};
+
+/* ---------- 2c. sync UI: status button, PIN dialog, decision banner (never calls render()) ---------- */
+var sUi={sig:'',said:'',n:0,ctl:null,busy:false,opener:null,quiet:false,view:''};
+function fmtClock(ms){return new Date(ms).toLocaleTimeString('en-AU',{hour:'2-digit',minute:'2-digit',hour12:false})}
+function plural(n,w){return n+' '+w+(n===1?'':'s')}
+function isInsecureRemote(proto,host){return proto==='http:'&&!/^(localhost|127(\.\d{1,3}){3}|\[::1\])$/.test(host)}
+function needsSignOutWarning(m){return !!(m.dirty&&!m.untouched)}
+function pinOk(v){return /^\d{6}$/.test(v)}
+// o: {probe, can, last, until}. Words always accompany the glyph; colour is only a hint.
+function syncLabel(st,o){
+  var g='○',l='Sync: off',t='';
+  if(st==='off'&&o.probe==='unknown'&&o.can){g='↻';l='Connecting...'}
+  else if(st==='signin')l='Sync: sign in';
+  else if(st==='ok'){g='✓';l='Synced';t=fmtClock(o.last||Date.now())}
+  else if(st==='syncing'){g='↻';l='Syncing...'}
+  else if(st==='offline'){g='!';l='Offline, saved here'}
+  else if(st==='conflict'){g='!';l='Conflict: choose'}
+  else if(st==='paused'){g='!';l='Paused until';t=fmtClock(o.until)}
+  else if(st==='error'){g='✕';l='Sync error'}
+  return{glyph:g,label:l,time:t,full:(g+' '+l+' '+t).trim(),name:(l+' '+t).trim()}; // name: words only, for aria-label (a glyph would be read out as its Unicode name)
+}
+function decisionText(c){
+  var n=c.counts,L=plural(n.local,'link'),k=c.kind,u,v;
+  if(k==='first')return{msg:'This computer has '+L+' in '+plural(n.localCols,'collection')+'. The synced copy has '+plural(n.server,'link')+' in '+plural(n.serverCols,'collection')+'.',
+    use:{label:'Use the '+plural(n.server,'synced link'),conseq:'Replaces the links on this computer. A copy is kept.'},
+    keep:{label:"Upload this computer's "+L,conseq:'Replaces the synced copy. A copy is kept.'}};
+  if(k==='conflict')return{msg:'The synced copy and this computer have both changed since they last matched.',
+    use:{label:'Use the synced copy ('+n.server+')',conseq:'Replaces the links on this computer. A copy is kept.'},
+    keep:{label:'Keep this computer ('+n.local+')',conseq:'Replaces the synced copy. A copy is kept.'}};
+  if(k==='reset')return{msg:'The server has no saved links (it may have been reset). Upload this computer\'s '+L+'?',use:null,
+    keep:{label:"Upload this computer's "+L,conseq:'Your links stay on this computer either way.'}};
+  if(k==='unreadable')return{msg:'The synced copy could not be read, so it was not loaded. Replace it with this computer\'s '+L+'?',use:null,
+    keep:{label:"Replace it with this computer's "+L,conseq:'The unreadable copy is overwritten.'}};
+  return{msg:'Nothing is synced yet. Upload this computer\'s '+L+'?',use:null,
+    keep:{label:"Upload this computer's "+L,conseq:'Your links stay on this computer either way.'}};
+}
+function decisionView(c,pre,cancel){
+  var d=decisionText(c),ch=el('div',{class:'dchoices'});
+  function opt(o,act,id){if(!o)return;ch.appendChild(el('div',{class:'dchoice'},el('button',{class:'btn',type:'button','data-act':act,'aria-describedby':id,text:o.label}),el('p',{id:id,class:'dim',text:o.conseq})))}
+  opt(d.use,'dec-use',pre+'-use');opt(d.keep,'dec-keep',pre+'-keep');
+  var v=el('div',{},el('p',{class:'msg',text:d.msg}),ch);
+  if(cancel)v.appendChild(el('div',{class:'row'},el('button',{class:'btn',type:'button','data-act':'sdlg-cancel','data-fid':'sd-cancel',text:'Cancel'})));
+  return v;
+}
+function unavailable(){return !/^https?:$/.test(location.protocol)||sy.probe==='no'}
+function bannerKind(m){
+  if(sy.probe!=='yes'||m.token)return '';
+  if(sy.status==='signin'&&(m.rev!==null||m.dirty))return 'again';
+  if(m.untouched&&m.rev===null&&!safeGet(FIRSTRUN))return 'first';
+  return '';
+}
+function renderSync(){
+  var b=$('syncBtn');if(!b)return;
+  var m=readMeta(),lb=syncLabel(sy.status,{probe:sy.probe,can:canSync(),last:m.last,until:sy.until}),off=unavailable();
+  b.dataset.s=sy.status;
+  b.querySelector('.sg').textContent=lb.glyph;b.querySelector('.slbl').textContent=' '+lb.label;b.querySelector('.stm').textContent=lb.time?' '+lb.time:'';
+  b.setAttribute('aria-label','Sync status: '+lb.name+(off?' (not available here)':''));
+  if(off)b.setAttribute('aria-disabled','true');else b.removeAttribute('aria-disabled');
+  var ss=$('sStat');if(ss)ss.textContent=lb.full+(sy.msg?' - '+sy.msg:'');
+  var lost=readLost(),bk=bannerKind(m),c=sy.conflict;
+  var sig=JSON.stringify([c&&[c.kind,c.counts],!!lost&&lost.at,bk]);
+  if(sig!==sUi.sig){ // built once per change: focus and announcements are never disturbed by routine syncing
+    sUi.sig=sig;
+    var host=$('syncBanners'),had=host.contains(document.activeElement);
+    host.textContent='';
+    if(c)host.appendChild(el('div',{class:'banner sbanner'},el('p',{class:'msg'},el('strong',{text:'Sync needs a decision.'})),decisionView(c,'b',false)));
+    if(lost)host.appendChild(el('div',{class:'banner sbanner'},el('p',{class:'msg',text:'A copy of the links you replaced is saved on this computer.'}),
+      el('button',{class:'btn',type:'button','data-act':'lost-dl',text:'Download copy'}),el('button',{class:'btn',type:'button','data-act':'lost-dismiss',text:'Dismiss'})));
+    if(bk==='again')host.appendChild(el('div',{class:'banner sbanner'},el('p',{},el('span',{class:'dim',text:'PS BB:\\> '}),'Sync: sign in again to resume syncing. Your changes are safe on this computer.'),
+      el('button',{class:'btn',type:'button','data-act':'pin-open',text:'Enter PIN'})));
+    if(bk==='first')host.appendChild(el('div',{class:'banner sbanner'},el('p',{},el('span',{class:'dim',text:'PS BB:\\> '}),'Get-Help: Have a PIN? Load your links onto this computer.'),
+      el('button',{class:'btn',type:'button','data-act':'pin-open',text:'Enter PIN'}),el('button',{class:'btn',type:'button','data-act':'firstrun-no',text:'Not now'})));
+    if(had)b.focus();
+  }
+  var cls=c?'conflict':sy.status,prev=sUi.said;
+  if(cls!==prev){
+    sUi.said=cls;
+    if(cls==='conflict')announce('Sync needs a decision. See the banner at the top of the page.');
+    else if(cls==='error')announce('Sync error: '+(sy.msg||'see the Sync button'));
+    else if(cls==='signin'&&prev&&prev!=='off'&&!sUi.quiet)announce('Signed out of sync. Sign in again to resume.');
+    else if(cls==='ok'&&(prev==='signin'||prev==='conflict'||prev==='error'))announce('Sync connected.');
+    if(cls!=='signin')sUi.quiet=false;
+  }
+}
+function openSync(view){
+  sUi.view=view;buildSync();
+  var d=$('sdlg');
+  if(!d.open){sUi.opener=document.activeElement;d.showModal()}
+  var f=view==='pin'?$('sPin'):view==='decision'?document.querySelector('[data-fid="sd-cancel"]'):document.querySelector('#sbody button');
+  if(f)f.focus();
+}
+function buildSync(){
+  var body=$('sbody'),m=readMeta();body.textContent='';
+  if(sUi.view==='pin'){
+    var bad=isInsecureRemote(location.protocol,location.hostname);
+    $('sdT').textContent='Sync: enter PIN';
+    var inp=el('input',{id:'sPin',type:'password',inputmode:'numeric',pattern:'[0-9]{6}',maxlength:'6',autocomplete:'current-password',spellcheck:'false','aria-describedby':'sErr'+(bad?' sInsec':'')});
+    body.appendChild(el('label',{for:'sPin',text:'6-digit PIN'}));
+    body.appendChild(el('div',{class:'pinrow'},inp,el('button',{class:'btn',type:'button','data-act':'pin-show','aria-pressed':'false',text:'Show PIN'})));
+    if(bad)body.appendChild(el('p',{id:'sInsec',class:'err',text:'This page is not using HTTPS, so your PIN would be sent as plain text. Only continue on a network you trust.'}));
+    body.appendChild(el('p',{id:'sErr',class:'err',role:'alert'}));
+    body.appendChild(el('div',{class:'row'},el('button',{id:'sGo',type:'submit',class:'btn primary','aria-disabled':'true',text:bad?'Connect anyway':'Connect'}),el('button',{type:'button',class:'btn','data-act':'sdlg-cancel',text:'Cancel'})));
+    inp.addEventListener('input',function(){
+      inp.value=inp.value.replace(/\D/g,'').slice(0,6);
+      $('sGo').setAttribute('aria-disabled',pinOk(inp.value)?'false':'true');
+      inp.removeAttribute('aria-invalid');$('sErr').textContent='';
+    });
+  }else if(sUi.view==='decision'&&sy.conflict){
+    $('sdT').textContent='Sync: choose';
+    body.appendChild(decisionView(sy.conflict,'d',true));
+  }else{
+    $('sdT').textContent='Sync';
+    body.appendChild(el('p',{id:'sStat',text:''}));
+    if(m.last)body.appendChild(el('p',{class:'dim',text:'Last synced '+fmtClock(m.last)+'.'}));
+    body.appendChild(el('div',{class:'row'},el('button',{class:'btn',type:'button','data-act':'sync-now',text:'Sync now'}),el('button',{class:'btn',type:'button','data-act':'sign-out',text:'Sign out'}),el('button',{class:'btn',type:'button','data-act':'sdlg-cancel',text:'Close'})));
+    renderSync();
+  }
+}
+async function doConnect(){
+  var inp=$('sPin');
+  if(!inp||sUi.busy||!pinOk(inp.value))return;
+  sUi.busy=true;
+  var go=$('sGo'),tok=++sUi.n,ctl=sUi.ctl=new AbortController();
+  go.textContent='Connecting...';go.setAttribute('aria-disabled','true');
+  var r=await signIn(inp.value,{noSync:true,ctl:ctl});
+  sUi.busy=false;sUi.ctl=null;
+  if(tok!==sUi.n||sUi.view!=='pin'||!$('sdlg').open){if(r.ok)signOut();return} // cancelled meanwhile: never keep a session the user backed out of
+  if(!r.ok){
+    go.textContent=isInsecureRemote(location.protocol,location.hostname)?'Connect anyway':'Connect';
+    go.setAttribute('aria-disabled','false');
+    $('sErr').textContent=r.wait?'Too many attempts. Try again at '+fmtClock(Date.now()+r.wait*1000)+'.':r.error;
+    inp.setAttribute('aria-invalid','true');inp.focus();inp.select();
+    return;
+  }
+  $('sdlg').close();
+  var before=ui.toasts.length;
+  await syncNow();
+  if(sy.conflict){openSync('decision');return}
+  if(ui.toasts.length===before)pushToast(sy.status==='ok'?(readMeta().rev===null?'Connected. Your links upload when you first change something.':'Connected.'):'Signed in. '+syncLabel(sy.status,{probe:sy.probe,can:true,last:Date.now(),until:sy.until}).full);
+}
+function syncOpen(){
+  if(unavailable()){pushToast(/^https?:$/.test(location.protocol)?'This server does not offer sync.':'Sync is not available because this page is opened as a file. Serve it with the Start-Deck server to sync.');return}
+  if(!readMeta().token){openSync('pin');return}
+  if(sy.conflict){var f=document.querySelector('#syncBanners button');if(f)f.focus();return}
+  openSync('connected');
+}
+function signOutUi(){
+  if(needsSignOutWarning(readMeta())&&!window.confirm('Some changes on this computer have not been sent yet. Sign out anyway?\nYour links stay on this computer.'))return;
+  $('sdlg').close();sUi.quiet=true;
+  signOut().then(function(){pushToast('Signed out. Your links are still on this computer.')});
+}
+function downloadLost(){
+  var o=readLost();if(!o)return;
+  downloadText('start-deck-replaced-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify({v:1,exportedAt:new Date(o.at).toISOString(),collections:o.doc.collections,prefs:o.doc.prefs},null,2));
+}
+function decide(which){ // the dialog closes first: resolving refuses while a dialog is open
+  if($('sdlg').open)$('sdlg').close();
+  if(which==='use')resolveUseServer();else resolveKeepLocal();
+}
+$('sform').addEventListener('submit',function(e){e.preventDefault();if(sUi.view==='pin')doConnect()});
+$('sdlg').addEventListener('close',function(){
+  if($('sdlg').open)return; // closed and reopened before this event ran
+  sUi.n++;if(sUi.ctl)sUi.ctl.abort(); // Esc or Cancel aborts a login in flight
+  var o=sUi.opener;sUi.opener=null;
+  flushPending();
+  var t=o&&document.contains(o)&&o.focus?o:$('syncBtn');t.focus();
+});
+
+/* ---------- 3. actions (mutate the state they are given) ---------- */
+function findCol(st,id){for(var i=0;i<st.collections.length;i++)if(st.collections[i].id===id)return st.collections[i];return null}
+function findLink(st,id){
+  for(var i=0;i<st.collections.length;i++){var c=st.collections[i];
+    for(var j=0;j<c.links.length;j++)if(c.links[j].id===id)return{col:c,i:j,link:c.links[j]}}
+  return null;
+}
+function addLink(st,colId,title,url){var c=findCol(st,colId);if(!c)return null;var l={id:uid(),title:title,url:url};c.links.push(l);return l}
+function addCollection(st,name){var c={id:uid(),name:name.slice(0,MAX_NAME),collapsed:false,links:[]};st.collections.push(c);return c}
+function renameCollection(st,id,name){var c=findCol(st,id);name=name.trim().slice(0,MAX_NAME);if(!c||!name||c.name===name)return false;c.name=name;return true}
+function toggleCollapse(st,id){var c=findCol(st,id);if(!c)return false;c.collapsed=!c.collapsed;return true}
+// Remove first, then locate beforeId in the post-removal list; null/unknown beforeId appends.
+function moveLink(st,linkId,toColId,beforeId){
+  var f=findLink(st,linkId),to=findCol(st,toColId);
+  if(!f||!to||beforeId===linkId)return false;
+  f.col.links.splice(f.i,1);
+  var idx=-1;
+  if(beforeId)for(var i=0;i<to.links.length;i++)if(to.links[i].id===beforeId){idx=i;break}
+  if(idx<0)idx=to.links.length;
+  to.links.splice(idx,0,f.link);
+  return true;
+}
+function shiftLink(st,id,d){
+  var f=findLink(st,id);if(!f)return false;
+  var j=f.i+d;if(j<0||j>=f.col.links.length)return false;
+  var before=d<0?f.col.links[j].id:(f.col.links[j+1]?f.col.links[j+1].id:null);
+  return moveLink(st,id,f.col.id,before);
+}
+function moveCollection(st,id,beforeId){
+  var i=-1,k;
+  for(k=0;k<st.collections.length;k++)if(st.collections[k].id===id)i=k;
+  if(i<0||beforeId===id)return false;
+  var c=st.collections.splice(i,1)[0],idx=-1;
+  if(beforeId)for(k=0;k<st.collections.length;k++)if(st.collections[k].id===beforeId){idx=k;break}
+  if(idx<0)idx=st.collections.length;
+  st.collections.splice(idx,0,c);
+  return true;
+}
+function shiftCollection(st,id,d){
+  var i=-1;st.collections.forEach(function(c,k){if(c.id===id)i=k});
+  var j=i+d;if(i<0||j<0||j>=st.collections.length)return false;
+  var before=d<0?st.collections[j].id:(st.collections[j+1]?st.collections[j+1].id:null);
+  return moveCollection(st,id,before);
+}
+function removeLink(st,id){
+  var f=findLink(st,id);if(!f)return null;
+  var info={link:f.link,colId:f.col.id,colName:f.col.name,colIndex:st.collections.indexOf(f.col),nextId:f.col.links[f.i+1]?f.col.links[f.i+1].id:null};
+  f.col.links.splice(f.i,1);
+  return info;
+}
+function restoreLink(st,info){
+  if(findLink(st,info.link.id))return false;
+  var c=findCol(st,info.colId);
+  if(!c){c={id:info.colId,name:info.colName,collapsed:false,links:[]};st.collections.splice(Math.min(info.colIndex,st.collections.length),0,c)}
+  var idx=-1;
+  if(info.nextId)for(var i=0;i<c.links.length;i++)if(c.links[i].id===info.nextId){idx=i;break}
+  if(idx<0)idx=c.links.length;
+  c.links.splice(idx,0,info.link);
+  return true;
+}
+function removeCollection(st,id){
+  var i=-1;st.collections.forEach(function(c,k){if(c.id===id)i=k});
+  if(i<0)return null;
+  return{col:st.collections.splice(i,1)[0],index:i};
+}
+function restoreCollection(st,info){
+  if(findCol(st,info.col.id))return false;
+  st.collections.splice(Math.min(info.index,st.collections.length),0,info.col);
+  return true;
+}
+function replaceAll(st,data){st.collections=data.collections}
+
+/* ---------- 4. selectors ---------- */
+function linkMatches(l,q){return l.title.toLowerCase().indexOf(q)>=0||l.url.toLowerCase().indexOf(q)>=0||hostOf(l.url).indexOf(q)>=0}
+function visibleModel(st,query){
+  var q=(query||'').trim().toLowerCase(),out=[];
+  st.collections.forEach(function(c){
+    if(!q){out.push({col:c,links:c.links,forceOpen:false});return}
+    var nameHit=c.name.toLowerCase().indexOf(q)>=0;
+    var links=nameHit?c.links:c.links.filter(function(l){return linkMatches(l,q)});
+    if(links.length)out.push({col:c,links:links,forceOpen:true});
+  });
+  return out;
+}
+
+/* ---------- 5. render ---------- */
+function focusFid(f){
+  var e=f&&document.querySelector('[data-fid="'+CSS.escape(f)+'"]');
+  if(e){e.focus();return true}
+  return false;
+}
+function announce(msg){var l=$('live');l.textContent='';setTimeout(function(){l.textContent=msg},40)}
+function dialogOpen(){return $('dlg').open||$('sdlg').open}
+function busy(){return dialogOpen()||ui.renaming||ui.drag}
+
+function render(){
+  var ae=document.activeElement,fid=ae&&ae.dataset?ae.dataset.fid:null;
+  renderBanners();renderCols();renderFoot();renderOpts();
+  var ri=document.querySelector('.name-input');
+  if(ri){if(document.activeElement!==ri){ri.focus();ri.select()}}
+  else if(ui.focusFid){focusFid(ui.focusFid)}
+  else if(fid)focusFid(fid);
+  ui.focusFid=null;
+}
+function renderBanners(){
+  var b=$('banners');b.textContent='';
+  if(ui.saveError)b.appendChild(el('div',{class:'banner err',role:'alert'},el('p',{text:'ERROR: changes will not be saved. Export a backup now so you do not lose your links.'})));
+  if(ui.corrupt)b.appendChild(el('div',{class:'banner err',role:'alert'},
+    el('p',{text:'ERROR: saved data could not be read. A copy was kept (launcher.v1.corrupt). Nothing will be saved until you choose.'}),
+    el('button',{class:'btn',type:'button','data-act':'dl-corrupt',text:'Download raw data'}),
+    el('button',{class:'btn',type:'button','data-act':'fresh',text:'Start fresh'})));
+  if(!settings.hintOff)b.appendChild(el('div',{class:'banner'},
+    el('p',{},el('span',{class:'dim',text:'PS BB:\\> '}),'Get-Help: paste a URL to add it, / to filter, g to search Google, drag tiles (or Alt+arrow keys) to reorder. '+(location.protocol==='file:'?'Keep this file in one place and export a backup before moving it.':'Export a backup now and then.')),
+    el('button',{class:'btn',type:'button','data-act':'dismiss-hint',text:'Dismiss'})));
+}
+function renderCols(){
+  var q=ui.query.trim(),host=$('cols'),model=visibleModel(state,q);
+  host.textContent='';ui.firstUrl=null;
+  if(!state.collections.length){
+    host.appendChild(el('div',{class:'empty'},el('p',{class:'dim',text:'No collections yet.'}),el('button',{class:'btn big',type:'button','data-act':'add-col','data-fid':'addcol',text:'+ Add collection'})));
+    return;
+  }
+  if(q&&!model.length){
+    var kids=[el('p',{class:'err',text:"No matches for '"+q+"'."}),el('button',{class:'btn',type:'button','data-act':'clear-search',text:'Clear'})];
+    if(looksLikeUrl(q)&&normaliseUrl(q).ok)kids.push(' ',el('button',{class:'btn',type:'button','data-act':'add-from-search',text:'Add as link'}));
+    host.appendChild(el('div',{class:'empty'},kids[0],kids[1],kids[2]||null,kids[3]||null));
+    return;
+  }
+  model.forEach(function(m){host.appendChild(renderCollection(m,!!q))});
+  if(q){var first=model[0].links[0];var n=first&&normaliseUrl(first.url);ui.firstUrl=n&&n.ok?n.url:null}
+}
+function renderCollection(m,searching){
+  var c=m.col,open=m.forceOpen||!c.collapsed,id=c.id;
+  var count=searching?m.links.length+' of '+c.links.length+' item(s)':c.links.length+' item(s)';
+  var nameEl;
+  if(ui.renaming===id){
+    var inp=el('input',{class:'name-input',type:'text',maxlength:MAX_NAME,value:c.name,'aria-label':'Collection name','data-fid':'name:'+id});
+    inp._done=false;
+    var finish=function(save){
+      if(inp._done)return;inp._done=true;
+      var v=inp.value;ui.renaming=null;ui.focusFid='name:'+id;
+      if(save&&v.trim()&&v.trim()!==c.name){mutate(function(st){renameCollection(st,id,v)})}else render();
+      flushPending();
+    };
+    inp.addEventListener('keydown',function(e){
+      if(e.key==='Enter'){e.preventDefault();finish(true)}
+      else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();finish(false)}
+    });
+    inp.addEventListener('blur',function(){finish(true)});
+    nameEl=inp;
+  }else{
+    nameEl=el('button',{class:'name',type:'button','data-act':'rename','data-id':id,'data-fid':'name:'+id,title:'Click to rename (F2)',text:c.name});
+  }
+  var head=el('header',{class:'dir'},
+    el('button',{class:'chev',type:'button','data-act':'toggle','data-id':id,'data-fid':'chev:'+id,'aria-expanded':open?'true':'false','aria-label':(open?'Collapse ':'Expand ')+c.name,disabled:searching,text:open?'▾':'▸'}),
+    el('span',{class:'grip',draggable:searching?'false':'true','aria-hidden':'true',title:'Drag to reorder collections',text:'⠿'}),
+    el('h2',{id:'h-'+id},el('span',{class:'pfx','aria-hidden':'true',text:'PS BB:\\'}),nameEl),
+    el('span',{class:'count',text:count}),
+    el('button',{class:'tb',type:'button','data-act':'del-col','data-id':id,'data-fid':'delcol:'+id,'aria-label':'Delete collection '+c.name,title:'Delete collection',text:'✕'}));
+  var ul=el('ul',{class:'tiles',hidden:!open});
+  m.links.forEach(function(l){ul.appendChild(renderTile(l,c,searching))});
+  if(!searching)ul.appendChild(el('li',{},el('button',{class:'add',type:'button','data-act':'add-link','data-id':id,'data-fid':'add:'+id,text:'+ Add link','aria-label':'Add link to '+c.name})));
+  return el('section',{class:'col','data-col':id,'aria-labelledby':'h-'+id},head,ul);
+}
+function renderTile(l,c,searching){
+  var n=normaliseUrl(l.url),host=n.ok?hostOf(n.url):'';
+  var ico=el('span',{class:'ico','aria-hidden':'true',text:(l.title.trim().charAt(0)||'?').toUpperCase()});
+  ico.style.setProperty('--h',hue(host||l.title));
+  if(settings.icons&&n.ok){
+    var im=el('img',{alt:'',loading:'lazy',decoding:'async',referrerpolicy:'no-referrer',src:new URL(n.url).origin+'/favicon.ico'});
+    im.addEventListener('error',function(){im.remove()});
+    ico.appendChild(im);
+  }
+  var body=el('span',{class:'tt'},el('span',{class:'ttl',text:l.title}),el('span',{class:'hst',text:host}));
+  var a=n.ok
+    ?el('a',{class:'lnk',href:n.url,draggable:'false',rel:'noopener noreferrer',target:settings.newTab?'_blank':null,title:l.title+' - '+n.url,'data-fid':'link:'+l.id},ico,body)
+    :el('span',{class:'lnk-off','aria-disabled':'true',title:'This link is not a valid http(s) URL. Edit it to fix it.'},ico,body);
+  return el('li',{class:'tile',draggable:searching?'false':'true','data-link':l.id,'data-col':c.id},a,
+    el('button',{class:'tb',type:'button','data-act':'edit-link','data-id':l.id,'data-fid':'edit:'+l.id,'aria-label':'Edit '+l.title,title:'Edit',text:'✎'}),
+    el('button',{class:'tb',type:'button','data-act':'del-link','data-id':l.id,'data-fid':'del:'+l.id,'aria-label':'Delete '+l.title,title:'Delete',text:'✕'}));
+}
+function renderFoot(){
+  var f=$('foot');f.textContent='';
+  if(!ui.query.trim()&&state.collections.length)f.appendChild(el('button',{class:'btn',type:'button','data-act':'add-col','data-fid':'addcol',title:'New-Collection',text:'+ Add collection'}));
+  var t=+safeGet(LASTX)||0,days=t?Math.floor((Date.now()-t)/864e5):-1;
+  var old=days>30;
+  f.appendChild(el('span',{class:old?'err':'dim',text:t?'Last backup: '+(old?'WARNING: ':'')+days+' day(s) ago':'Last backup: never (use Export backup to keep a copy)'}));
+}
+function renderOpts(){
+  var o=$('opts');o.textContent='';
+  function tog(label,key,act){o.appendChild(el('button',{class:'btn',type:'button','data-act':act,'aria-pressed':settings[key]?'true':'false',text:label+': '+(settings[key]?'on':'off')}))}
+  tog('Site icons','icons','opt-icons');tog('Open links in a new tab','newTab','opt-newtab');tog('Keyboard shortcuts (/ and g)','keys','opt-keys');
+  var sel=el('select',{id:'opt-gdomain','data-fid':'opt-gdomain','aria-describedby':'gnote'});
+  GSUF.forEach(function(x){sel.appendChild(el('option',{value:x,text:'google.'+x+' ('+GNAME[x]+')'}))});
+  sel.value=settings.gdomain;
+  o.appendChild(el('div',{},el('label',{for:'opt-gdomain',text:'Google site'}),sel,el('p',{id:'gnote',class:'dim',text:'Your search goes to Google. No suggestions are shown.'})));
+  $('ghost').textContent='google.'+settings.gdomain;
+  $('gsearch').setAttribute('aria-label','Search Google (google.'+settings.gdomain+')');
+  $('slashhint').hidden=!settings.keys;
+  $('themeBtn').textContent='Theme: '+(document.documentElement.dataset.theme==='core'?'Core':'Classic');
+}
+
+/* ---------- toasts ---------- */
+function pushToast(msg,undo,o){
+  o=o||{};
+  var t={id:uid(),msg:msg,undo:undo||null,kind:o.kind||'info',timer:null,ms:o.ms||(undo?UNDO_MS:6000)};
+  ui.toasts.push(t);
+  while(ui.toasts.length>5){clearTimeout(ui.toasts.shift().timer)}
+  armToast(t);renderToasts();
+}
+function armToast(t){clearTimeout(t.timer);t.timer=setTimeout(function(){dismissToast(t.id)},t.ms)}
+function dismissToast(id){
+  var i=ui.toasts.findIndex(function(t){return t.id===id});
+  if(i<0)return;
+  clearTimeout(ui.toasts[i].timer);ui.toasts.splice(i,1);renderToasts();
+}
+function renderToasts(){
+  var h=$('toasts');h.textContent='';
+  ui.toasts.forEach(function(t){
+    var d=el('div',{class:'toast'+(t.kind==='error'?' error':'')},el('span',{text:t.msg}),t.undo?el('button',{class:'btn',type:'button','data-act':'undo','data-id':t.id,'data-fid':'undo:'+t.id,text:'Undo'}):null);
+    d.addEventListener('mouseenter',function(){clearTimeout(t.timer)});
+    d.addEventListener('focusin',function(){clearTimeout(t.timer)});
+    d.addEventListener('mouseleave',function(){armToast(t)});
+    d.addEventListener('focusout',function(){armToast(t)});
+    h.appendChild(d);
+  });
+}
+function runUndo(id){
+  var t=ui.toasts.find(function(x){return x.id===id});
+  if(!t||!t.undo)return;
+  dismissToast(id);t.undo();
+}
+function undoLast(){for(var i=ui.toasts.length-1;i>=0;i--)if(ui.toasts[i].undo){runUndo(ui.toasts[i].id);return true}return false}
+
+/* ---------- 6. dialogs ---------- */
+function setErr(msg,field){
+  $('fErr').textContent=msg;
+  if(field)field.setAttribute('aria-invalid','true');
+  if(field)field.focus();
+}
+function fillCols(sel){
+  var s=$('fCol');s.textContent='';
+  state.collections.forEach(function(c){s.appendChild(el('option',{value:c.id,text:c.name}))});
+  s.value=sel;if(s.value!==sel&&state.collections[0])s.value=state.collections[0].id;
+}
+function updatePosMax(keepCurrent){
+  var id=ui.dlg&&ui.dlg.id,to=findCol(state,$('fCol').value);
+  if(!id||!to)return;
+  var others=to.links.filter(function(l){return l.id!==id}).length;
+  $('fPos').max=others+1;
+  if(!keepCurrent)$('fPos').value=others+1;
+}
+function openDialog(o){
+  if(!state.collections.length)mutate(function(st){addCollection(st,'Links')});
+  var edit=!!o.id,link=null,colId=o.colId;
+  if(edit){var f=findLink(state,o.id);if(!f)return;link=f.link;colId=f.col.id}
+  ui.dlg={id:edit?o.id:null};ui.dupOk=false;
+  $('dlgT').textContent=edit?'Edit link':'Add link';
+  $('fUrl').value=edit?link.url:(o.url||'');$('fTitle').value=edit?link.title:'';
+  fillCols(colId||ui.lastCol||state.collections[0].id);
+  $('posRow').hidden=!edit;
+  if(edit){
+    $('fPos').value=findLink(state,o.id).i+1;updatePosMax(true);
+  }
+  $('fErr').textContent='';$('fUrl').removeAttribute('aria-invalid');
+  var a=document.activeElement;ui.opener=a&&a.dataset&&a.dataset.fid||null;
+  $('dlg').showModal();$('fUrl').focus();$('fUrl').select();
+}
+function submitDialog(e){
+  e.preventDefault();
+  var n=normaliseUrl($('fUrl').value);
+  if(!n.ok){setErr(n.error,$('fUrl'));return}
+  var colId=$('fCol').value,col=findCol(state,colId);
+  if(!col){setErr('Choose a collection.',$('fCol'));return}
+  var title=($('fTitle').value.trim()||hostOf(n.url)).slice(0,MAX_TITLE),id=ui.dlg.id;
+  if(!id&&!ui.dupOk&&col.links.some(function(l){return sameUrl(l.url,n.url)})){
+    ui.dupOk=true;setErr('Already in '+col.name+'. Press Save again to add it anyway.',$('fUrl'));return;
+  }
+  ui.lastCol=colId;ui.query='';$('q').value='';
+  if(id){
+    var pos=parseInt($('fPos').value,10);
+    mutate(function(st){
+      var f=findLink(st,id),to=findCol(st,colId);if(!f||!to)return;
+      f.link.url=n.url;f.link.title=title;
+      var others=to.links.filter(function(l){return l.id!==id});
+      var p=Math.max(1,Math.min(others.length+1,pos||others.length+1));
+      moveLink(st,id,colId,others[p-1]?others[p-1].id:null);
+    });
+    ui.opener='edit:'+id;
+  }else{
+    var l=mutate(function(st){return addLink(st,colId,title,n.url)});
+    ui.opener=l?'link:'+l.id:null;
+  }
+  $('dlg').close();
+}
+function flushPending(){
+  if(ui.pending&&!busy()){ui.pending=false;refresh();render()}
+  if(ui.pullPending&&!busy()){ui.pullPending=false;syncNow()} // a pull that was held back while the user was busy
+}
+function reloadFromStorage(){if(busy()){ui.pending=true}else{refresh();render()}}
+
+/* ---------- import / export ---------- */
+function doExport(){
+  refresh();
+  var blob=new Blob([JSON.stringify({v:1,exportedAt:new Date().toISOString(),collections:state.collections,prefs:currentPrefs()},null,2)],{type:'application/json'});
+  var url=URL.createObjectURL(blob),a=el('a',{href:url,download:'start-deck-'+new Date().toISOString().slice(0,10)+'.json'});
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url)},1000);
+  safeSet(LASTX,String(Date.now()));renderFoot();
+  pushToast('Backup downloaded.');
+}
+function doImport(file){
+  $('file').value='';
+  if(!file)return;
+  if(file.size>MAX_IMPORT){pushToast('ERROR: that file is over 2 MB.',null,{kind:'error'});return}
+  file.text().then(function(txt){
+    var p;
+    try{p=JSON.parse(txt)}catch(e){pushToast('ERROR: that file is not valid JSON. Nothing was changed.',null,{kind:'error'});return}
+    var v=validateState(p,true);
+    if(!v.ok){pushToast('ERROR: '+v.error+' Nothing was changed.',null,{kind:'error'});return}
+    refresh();
+    var cur={c:state.collections.length,l:state.collections.reduce(function(n,c){return n+c.links.length},0)};
+    var inc={c:v.data.collections.length,l:v.data.collections.reduce(function(n,c){return n+c.links.length},0)};
+    if(!window.confirm('Replace '+cur.c+' collection(s) / '+cur.l+' link(s) with '+inc.c+' / '+inc.l+'?'+(v.skipped?' ('+v.skipped+' skipped)':'')+'\nYou can undo this for a short time.'))return;
+    if(!ui.corrupt&&!safeSet(PREV,JSON.stringify(state))){pushToast('ERROR: could not keep a copy of your current links, so the import was cancelled.',null,{kind:'error'});return}
+    ui.toasts.forEach(function(t){clearTimeout(t.timer)});ui.toasts=[];
+    ui.corrupt=false;ui.query='';$('q').value='';
+    applyPrefs(v.prefs); // Undo below restores the links only
+    mutate(function(st){replaceAll(st,v.data)});
+    pushToast('Imported '+inc.c+' collection(s).'+(v.skipped?' '+v.skipped+' item(s) skipped.':''),function(){
+      try{
+        var pv=validateState(JSON.parse(S.getItem(PREV)),false);
+        if(pv.ok){mutate(function(st){replaceAll(st,pv.data)});pushToast('Import undone.')}
+      }catch(e){pushToast('ERROR: could not restore the previous links.',null,{kind:'error'})}
+    });
+  },function(){pushToast('ERROR: could not read that file.',null,{kind:'error'})});
+}
+function downloadText(name,text){
+  var url=URL.createObjectURL(new Blob([text],{type:'text/plain'})),a=el('a',{href:url,download:name});
+  document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},1000);
+}
+
+/* ---------- 7. events ---------- */
+function inField(t){return !!(t&&t.closest&&t.closest('input,textarea,select,[contenteditable]'))}
+function nextFidAfterLink(id){
+  var f=findLink(state,id);if(!f)return null;
+  var n=f.col.links[f.i+1];return n?'link:'+n.id:'add:'+f.col.id;
+}
+
+document.addEventListener('click',function(e){
+  if(ui.justDragged){e.preventDefault();e.stopPropagation();return}
+  var b=e.target.closest&&e.target.closest('[data-act]');
+  if(!b)return;
+  var act=b.dataset.act,id=b.dataset.id;
+  switch(act){
+    case 'toggle':mutate(function(st){toggleCollapse(st,id)});break;
+    case 'rename':ui.renaming=id;render();break;
+    case 'add-link':openDialog({colId:id});break;
+    case 'edit-link':openDialog({id:id});break;
+    case 'del-link':{
+      var f=findLink(state,id);if(!f)break;
+      var title=f.link.title,next=nextFidAfterLink(id),inv;
+      mutate(function(st){inv=removeLink(st,id)});
+      if(inv){ui.focusFid=next;render();pushToast("Removed '"+title+"'.",function(){mutate(function(st){restoreLink(st,inv)});announce("Restored '"+title+"'.")})}
+      break;}
+    case 'del-col':{
+      var c=findCol(state,id);if(!c)break;
+      var cname=c.name,n=c.links.length,idx=state.collections.indexOf(c);
+      var nextC=state.collections[idx+1],cinv;
+      mutate(function(st){cinv=removeCollection(st,id)});
+      if(cinv){ui.focusFid=nextC?'name:'+nextC.id:'addcol';render();pushToast("Removed '"+cname+"' ("+n+' item(s)).',function(){mutate(function(st){restoreCollection(st,cinv)});announce("Restored '"+cname+"'.")})}
+      break;}
+    case 'add-col':{
+      var nc;mutate(function(st){nc=addCollection(st,'New collection')});
+      ui.renaming=nc.id;render();break;}
+    case 'undo':runUndo(id);break;
+    case 'export':doExport();break;
+    case 'import':$('file').click();break;
+    case 'theme':{
+      var core=document.documentElement.dataset.theme!=='core';
+      document.documentElement.dataset.theme=core?'core':'classic';commitPrefs();renderOpts();break;}
+    case 'opt-icons':settings.icons=!settings.icons;commitPrefs();render();break;
+    case 'opt-newtab':settings.newTab=!settings.newTab;commitPrefs();render();break;
+    case 'opt-keys':settings.keys=!settings.keys;commitPrefs();renderOpts();break;
+    case 'dismiss-hint':settings.hintOff=true;commitPrefs();render();break;
+    case 'dl-corrupt':downloadText('start-deck-raw-data.txt',ui.rawCorrupt);break;
+    case 'fresh':ui.corrupt=false;save();patchMeta(function(m){m.rev=null;m.dirty=false;m.untouched=true});render();break; // a seed is never pushed
+    case 'clear-search':ui.query='';$('q').value='';render();$('q').focus();break;
+    case 'add-from-search':{var u=ui.query.trim();ui.query='';$('q').value='';render();openDialog({url:u});break;}
+    case 'dlg-cancel':$('dlg').close();break;
+    case 'gsearch':openGoogle(e);break;
+    case 'sync-open':syncOpen();break;
+    case 'pin-open':openSync('pin');break;
+    case 'pin-show':{var pi=$('sPin'),sh=pi.type==='password';pi.type=sh?'text':'password';b.setAttribute('aria-pressed',sh?'true':'false');b.textContent=sh?'Hide PIN':'Show PIN';pi.focus();break;}
+    case 'sdlg-cancel':$('sdlg').close();break;
+    case 'dec-use':decide('use');break;
+    case 'dec-keep':decide('keep');break;
+    case 'sync-now':{$('sdlg').close();var nb=ui.toasts.length;syncNow().then(function(){if(ui.toasts.length===nb&&sy.status==='ok')pushToast('Up to date.')});break;}
+    case 'sign-out':signOutUi();break;
+    case 'firstrun-no':safeSet(FIRSTRUN,'1');renderSync();break;
+    case 'lost-dl':downloadLost();break;
+    case 'lost-dismiss':dismissLost();break;
+  }
+});
+
+$('dform').addEventListener('submit',submitDialog);
+$('fUrl').addEventListener('input',function(){ui.dupOk=false;$('fErr').textContent='';$('fUrl').removeAttribute('aria-invalid')});
+$('fCol').addEventListener('change',function(){ui.dupOk=false;updatePosMax(false)});
+$('dlg').addEventListener('close',function(){
+  var f=ui.opener;ui.opener=null;ui.dlg=null;
+  render();flushPending();
+  if(f)focusFid(f);
+});
+$('file').addEventListener('change',function(){doImport($('file').files[0])});
+
+var qTimer=null;
+$('q').addEventListener('input',function(){
+  ui.query=$('q').value;render();
+  clearTimeout(qTimer);
+  qTimer=setTimeout(function(){
+    var q=ui.query.trim();if(!q)return;
+    var m=visibleModel(state,q),n=m.reduce(function(a,x){return a+x.links.length},0);
+    announce(n+(n===1?' match':' matches'));
+  },300);
+});
+function openGoogle(e){
+  var u=googleUrl($('gq').value,settings.gdomain);if(!u)return;
+  var nt=settings.newTab!==!!(e&&(e.ctrlKey||e.shiftKey)); // Ctrl/Shift inverts the New-tab option
+  if(nt)window.open(u,'_blank','noopener,noreferrer');else location.assign(u);
+}
+$('gq').addEventListener('keydown',function(e){
+  if(e.key==='Enter'&&!e.isComposing){e.preventDefault();openGoogle(e)}
+  else if(e.key==='Escape'){if($('gq').value)$('gq').value='';else $('gq').blur()}
+});
+document.addEventListener('change',function(e){
+  var t=e.target;
+  if(t&&t.id==='opt-gdomain'&&GSUF.indexOf(t.value)>=0){settings.gdomain=t.value;commitPrefs();render()}
+});
+$('q').addEventListener('keydown',function(e){
+  if(e.key==='Enter'&&ui.firstUrl){
+    e.preventDefault();
+    if(e.ctrlKey||e.shiftKey||settings.newTab)window.open(ui.firstUrl,'_blank','noopener,noreferrer');else location.assign(ui.firstUrl);
+  }else if(e.key==='ArrowDown'){
+    var a=document.querySelector('#cols .tile a.lnk');if(a){e.preventDefault();a.focus()}
+  }else if(e.key==='Escape'){
+    if($('q').value){ui.query='';$('q').value='';render()}else $('q').blur();
+  }
+});
+
+document.addEventListener('keydown',function(e){
+  var t=e.target;
+  if(e.key==='/'&&settings.keys&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!inField(t)&&!dialogOpen()&&!ui.renaming){e.preventDefault();$('q').focus();return}
+  if(e.key==='g'&&settings.keys&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!inField(t)&&!dialogOpen()&&!ui.renaming){e.preventDefault();$('gq').focus();return}
+  if((e.key==='z'||e.key==='Z')&&(e.ctrlKey||e.metaKey)&&!e.shiftKey&&!inField(t)&&!dialogOpen()){if(undoLast())e.preventDefault();return}
+  if(dialogOpen()||ui.renaming)return;
+  var tile=t.closest&&t.closest('.tile');
+  if(tile){
+    var id=tile.dataset.link;
+    if(e.altKey&&(e.key==='ArrowLeft'||e.key==='ArrowRight'||e.key==='ArrowUp'||e.key==='ArrowDown')&&!ui.query.trim()){
+      e.preventDefault();
+      var d=(e.key==='ArrowLeft'||e.key==='ArrowUp')?-1:1,moved;
+      mutate(function(st){moved=shiftLink(st,id,d)});
+      if(moved){var f=findLink(state,id);ui.focusFid=t.dataset.fid;render();announce('Moved to position '+(f.i+1)+' of '+f.col.links.length+'.')}
+      return;
+    }
+    if(!e.altKey&&!e.ctrlKey&&!e.metaKey&&(e.key==='ArrowLeft'||e.key==='ArrowRight'||e.key==='ArrowUp'||e.key==='ArrowDown')&&t.classList.contains('lnk')){
+      var all=[].slice.call(document.querySelectorAll('#cols .tile a.lnk')),i=all.indexOf(t);
+      var j=i+((e.key==='ArrowLeft'||e.key==='ArrowUp')?-1:1);
+      if(all[j]){e.preventDefault();all[j].focus()}else if(j<0){e.preventDefault();$('q').focus()}
+      return;
+    }
+  }
+  if(t.classList&&t.classList.contains('name')){
+    var cid=t.dataset.id;
+    if(e.key==='F2'){e.preventDefault();ui.renaming=cid;render();return}
+    if(e.altKey&&(e.key==='ArrowUp'||e.key==='ArrowDown')&&!ui.query.trim()){
+      e.preventDefault();var mv;
+      mutate(function(st){mv=shiftCollection(st,cid,e.key==='ArrowUp'?-1:1)});
+      if(mv){ui.focusFid='name:'+cid;render();announce('Collection moved to position '+(state.collections.findIndex(function(c){return c.id===cid})+1)+' of '+state.collections.length+'.')}
+    }
+  }
+});
+
+document.addEventListener('paste',function(e){
+  if(dialogOpen()||ui.renaming)return;
+  var t=e.target,field=inField(t);
+  if(field&&t.id!=='q')return;
+  var txt=((e.clipboardData&&e.clipboardData.getData('text'))||'').trim();
+  if(!txt)return;
+  if(/[\r\n]/.test(txt)||!looksLikeUrl(txt)||!normaliseUrl(txt).ok){
+    if(!field)pushToast('The clipboard is not a single URL, so nothing was added.');
+    return;
+  }
+  e.preventDefault();
+  openDialog({url:txt});
+});
+
+window.addEventListener('storage',function(e){
+  if(e.key===KEY||e.key===null)reloadFromStorage();
+  if(e.key===META||e.key===null)syncNow(); // signed out (or in) in another tab
+});
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){reloadFromStorage();syncNow()}});
+window.addEventListener('online',function(){syncNow()});
+
+/* drag and drop: internal drags only, document-level preventDefault stops stray files navigating the page */
+function clearMarks(){[].forEach.call(document.querySelectorAll('.drop-before,.drop-after,.drop-end,.dragging'),function(x){x.classList.remove('drop-before','drop-after','drop-end','dragging')})}
+function endDrag(){
+  var had=!!ui.drag;ui.drag=null;ui.drop=null;clearMarks();clearTimeout(ui.expandT);
+  if(had){ui.justDragged=true;setTimeout(function(){ui.justDragged=false},150);flushPending()}
+}
+document.addEventListener('dragstart',function(e){
+  var t=e.target;if(!t||!t.closest)return;
+  var grip=t.closest('.grip'),tile=t.closest('.tile');
+  if(ui.query.trim()||(!grip&&!tile)){if(grip||tile)e.preventDefault();return}
+  if(grip){var sec=grip.closest('.col');ui.drag={type:'col',id:sec.dataset.col};sec.classList.add('dragging')}
+  else{ui.drag={type:'link',id:tile.dataset.link};tile.classList.add('dragging')}
+  e.dataTransfer.effectAllowed='move';
+  e.dataTransfer.setData('application/x-launcher',ui.drag.id);
+});
+document.addEventListener('dragover',function(e){
+  e.preventDefault();
+  var d=ui.drag;
+  if(!d){if(e.dataTransfer)e.dataTransfer.dropEffect='none';return}
+  e.dataTransfer.dropEffect='move';
+  var t=e.target,sec=t.closest&&t.closest('.col');
+  document.querySelectorAll('.drop-before,.drop-after,.drop-end').forEach(function(x){x.classList.remove('drop-before','drop-after','drop-end')});
+  ui.drop=null;
+  if(!sec)return;
+  var r;
+  if(d.type==='link'){
+    var tile=t.closest('.tile');
+    if(tile&&tile.dataset.link!==d.id){
+      r=tile.getBoundingClientRect();
+      var multi=r.width*1.8<tile.parentElement.clientWidth; // several tiles per row: compare x, not y
+      var after=multi?e.clientX>r.left+r.width/2:e.clientY>r.top+r.height/2,nx=tile.nextElementSibling,before=after?(nx&&nx.dataset.link?nx.dataset.link:null):tile.dataset.link;
+      ui.drop={colId:sec.dataset.col,beforeId:before};tile.classList.add(after?'drop-after':'drop-before');
+    }else if(!tile){
+      ui.drop={colId:sec.dataset.col,beforeId:null};sec.classList.add('drop-end');
+      var ul=sec.querySelector('.tiles');
+      if(ul&&ul.hidden&&!ui.expandT)ui.expandT=setTimeout(function(){ul.hidden=false;ui.expandT=null},600);
+    }
+  }else if(sec.dataset.col!==d.id){
+    r=sec.getBoundingClientRect();
+    var side=r.width*1.5<sec.parentElement.clientWidth; // collections side by side: compare x
+    var below=side?e.clientX>r.left+r.width/2:e.clientY>r.top+r.height/2,ns=sec.nextElementSibling;
+    var bid=below?(ns&&ns.dataset.col?ns.dataset.col:null):sec.dataset.col;
+    if(bid!==d.id){ui.drop={beforeId:bid};sec.classList.add(below?'drop-after':'drop-before')}
+  }
+});
+document.addEventListener('drop',function(e){
+  e.preventDefault();
+  var d=ui.drag,p=ui.drop;
+  if(d&&p){
+    if(d.type==='link')mutate(function(st){moveLink(st,d.id,p.colId,p.beforeId)});
+    else mutate(function(st){moveCollection(st,d.id,p.beforeId)});
+    announce('Moved.');
+  }
+  endDrag();
+});
+document.addEventListener('dragend',endDrag);
+
+/* ---------- self-check (?test) ---------- */
+function runTests(){
+  var rows=[];
+  function T(n,ok){rows.push([n,!!ok])}
+  function okUrl(s,u){var r=normaliseUrl(s);T('accept '+JSON.stringify(s)+' -> '+u,r.ok&&r.url===u)}
+  function noUrl(s){T('reject '+JSON.stringify(s),!normaliseUrl(s).ok)}
+  okUrl('example.com:8080','https://example.com:8080/');okUrl('localhost','https://localhost/');
+  okUrl('HTTPS://Example.com','https://example.com/');okUrl('//evil.com','https://evil.com/');
+  okUrl('https://münchen.de','https://xn--mnchen-3ya.de/');okUrl('http://[::1]:8080','http://[::1]:8080/');
+  ['JaVaScRiPt:alert(1)',' \tjavascript:x','java\nscript:x','javascript://%0aalert(1)','data:text/html,x','vbscript:x','file:///etc/passwd','ftp://x','https://u:p@host','','   ','foo bar'].forEach(noUrl);
+
+  var big=Array(300).join('x');
+  var v=validateState(JSON.parse('{"__proto__":{"polluted":1},"collections":[]}'),true);
+  T('validate: __proto__ does not pollute',v.ok&&({}).polluted===undefined);
+  T('validate: non-array collections rejected',!validateState({collections:{}},false).ok);
+  T('validate: newer version rejected',!validateState({v:2,collections:[]},false).ok);
+  T('validate: non-object rejected',!validateState('x',false).ok&&!validateState(null,false).ok);
+  v=validateState({collections:[{id:'a',name:'N',links:[null,{url:'javascript:x',title:'t'},{id:'d',url:'a.com',title:big},{id:'d',url:'b.com'}]},{id:'a',name:'M',links:[]},{name:5,links:[]}]},false);
+  T('validate: bad entries skipped and counted',v.ok&&v.skipped===3&&v.data.collections[0].links.length===2);
+  T('validate: title capped',v.ok&&v.data.collections[0].links[0].title.length===MAX_TITLE);
+  T('validate: duplicate ids made unique',v.ok&&v.data.collections[0].links[0].id!==v.data.collections[0].links[1].id&&v.data.collections[0].id!==v.data.collections[1].id);
+  v=validateState({collections:[{id:'a',name:'N',links:[{id:'q',url:'a.com'}]}]},true);
+  T('validate: import regenerates ids',v.ok&&v.data.collections[0].id!=='a'&&v.data.collections[0].links[0].id!=='q');
+
+  function mk(){return{v:1,collections:[{id:'C1',name:'One',collapsed:false,links:[{id:'A',title:'A',url:'https://a.com/'},{id:'B',title:'B',url:'https://b.com/'},{id:'C',title:'C',url:'https://c.com/'}]},{id:'C2',name:'Two',collapsed:true,links:[{id:'D',title:'D',url:'https://d.com/'}]}]}}
+  function ids(st,c){return findCol(st,c).links.map(function(l){return l.id}).join('')}
+  var s=mk();moveLink(s,'A','C1','C');T('moveLink A before C -> BAC',ids(s,'C1')==='BAC');
+  s=mk();moveLink(s,'A','C1',null);T('moveLink A to end -> BCA',ids(s,'C1')==='BCA');
+  s=mk();moveLink(s,'C','C1','A');T('moveLink C before A -> CAB',ids(s,'C1')==='CAB');
+  s=mk();T('moveLink A before A is a no-op',moveLink(s,'A','C1','A')===false&&ids(s,'C1')==='ABC');
+  s=mk();moveLink(s,'A','C1','B');T('moveLink A before B leaves order',ids(s,'C1')==='ABC');
+  s=mk();moveLink(s,'A','C2','D');T('moveLink across collections',ids(s,'C1')==='BC'&&ids(s,'C2')==='AD');
+  s=mk();T('moveLink unknown link/collection changes nothing',!moveLink(s,'Z','C1',null)&&!moveLink(s,'A','ZZ',null)&&ids(s,'C1')==='ABC'&&ids(s,'C2')==='D');
+  s=mk();shiftLink(s,'A',1);T('shiftLink A right -> BAC',ids(s,'C1')==='BAC');
+  s=mk();T('shiftLink first item left is a no-op',!shiftLink(s,'A',-1));
+  s=mk();moveCollection(s,'C1',null);T('moveCollection to end',s.collections[1].id==='C1');
+  s=mk();s.collections.push({id:'C3',name:'Three',collapsed:false,links:[]});moveCollection(s,'C1','C3');T('moveCollection C1 before C3 -> C2,C1,C3',s.collections.map(function(c){return c.id}).join(',')==='C2,C1,C3');
+
+  s=mk();var inv=removeLink(s,'B');removeLink(s,'A');restoreLink(s,inv);T('undo link after a later edit keeps position',ids(s,'C1')==='BC');
+  s=mk();inv=removeLink(s,'D');var ci=removeCollection(s,'C2');restoreLink(s,inv);T('undo link whose collection was deleted recreates it',findCol(s,'C2')&&ids(s,'C2')==='D'&&findCol(s,'C2').name==='Two');
+  s=mk();ci=removeCollection(s,'C1');addCollection(s,'X');restoreCollection(s,ci);T('undo collection returns at original index with links',s.collections[0].id==='C1'&&ids(s,'C1')==='ABC');
+  s=mk();inv=removeLink(s,'A');restoreLink(s,inv);T('undo is idempotent (no duplicate)',!restoreLink(s,inv)&&ids(s,'C1')==='ABC');
+
+  s=mk();var m=visibleModel(s,'d.com');T('search forces collapsed collection open without changing it',m.length===1&&m[0].forceOpen&&s.collections[1].collapsed===true);
+  m=visibleModel(s,'ONE');T('collection name match shows all its links',m.length===1&&m[0].links.length===3);
+  T('empty query shows everything',visibleModel(s,'').length===2&&visibleModel(s,'nomatch').length===0);
+
+  var keepS=S,keepState=state,keepUi={saveError:ui.saveError,corrupt:ui.corrupt,raw:ui.rawCorrupt};
+  S={getItem:function(){return null},setItem:function(){throw new Error('quota')}};state=mk();ui.saveError=false;
+  T('save failure returns false and raises the flag',save()===false&&ui.saveError===true);
+  S=memStore();ui.saveError=false;ui.corrupt=false;
+  T('load with no data seeds and saves',load()==='new'&&S.getItem(KEY)!==null);
+  S.setItem(KEY,'{not json');ui.corrupt=false;
+  T('load with corrupt data keeps a copy and does not seed-over',load()==='corrupt'&&S.getItem(CORRUPT)==='{not json'&&save()===false&&S.getItem(KEY)==='{not json');
+  S=keepS;state=keepState;ui.saveError=keepUi.saveError;ui.corrupt=keepUi.corrupt;ui.rawCorrupt=keepUi.raw;
+
+  function lum(h){var c=[1,3,5].map(function(i){var x=parseInt(h.substr(i,2),16)/255;return x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4)});return .2126*c[0]+.7152*c[1]+.0722*c[2]}
+  function ratio(a,b){var x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)}
+  var cur=document.documentElement.dataset.theme;
+  ['classic','core'].forEach(function(th){
+    document.documentElement.dataset.theme=th;
+    var cs=getComputedStyle(document.documentElement);
+    function g(n){return cs.getPropertyValue('--'+n).trim()}
+    ['fg','mid','dim','amber','cyan','ok','err'].forEach(function(f){
+      ['bg','card','card-hover','titlebar','field'].forEach(function(bk){
+        var r=ratio(g(f),g(bk));T('contrast '+th+' '+f+' on '+bk+' = '+r.toFixed(2),r>=4.5);
+      });
+    });
+    var ra=ratio(g('on-amber'),g('amber'));T('contrast '+th+' on-amber on amber = '+ra.toFixed(2),ra>=4.5);
+    ['bg','card'].forEach(function(bk){var rc=ratio(g('ctl'),g(bk));T('control border '+th+' ctl vs '+bk+' = '+rc.toFixed(2)+' (3:1)',rc>=3)});
+  });
+  document.documentElement.dataset.theme=cur;
+
+  T('googleUrl basic',googleUrl('a b','com.au')==='https://www.google.com.au/search?q=a%20b');
+  ['a&b=c#d%','m\u00fcnchen \u00e9 \u65e5\u672c','  spaced  ','100%','q=1&r=2'].forEach(function(q){
+    var u=new URL(googleUrl(q,'com'));
+    T('googleUrl round-trips '+JSON.stringify(q),u.hostname==='www.google.com'&&u.pathname==='/search'&&u.hash===''&&u.searchParams.get('q')===q.trim()&&Array.from(u.searchParams.keys()).join()==='q');
+  });
+  T('googleUrl empty or whitespace gives nothing',googleUrl('','com')===''&&googleUrl('   ','com')===''&&googleUrl(null,'com')==='');
+  ['evil.com','com.au@evil.com','','/x',null,'COM'].forEach(function(x){T('googleUrl unknown suffix '+JSON.stringify(x)+' falls back',googleUrl('x',x)==='https://www.google.com.au/search?q=x')});
+  GSUF.forEach(function(x){T('googleUrl allowlist host google.'+x,new URL(googleUrl('x',x)).hostname==='www.google.'+x&&/^www\.google\./.test(new URL(googleUrl('x',x)).hostname))});
+  var keepSettings=JSON.stringify(settings),keepS2=S;S=memStore();
+  S.setItem(SET,JSON.stringify({gdomain:'evil.com',newTab:true}));settings.gdomain='com.au';settings.newTab=false;loadSettings();
+  T('loadSettings ignores a non-allowlisted gdomain but keeps booleans',settings.gdomain==='com.au'&&settings.newTab===true);
+  S.setItem(SET,JSON.stringify({gdomain:'co.nz'}));loadSettings();
+  T('loadSettings accepts an allowlisted gdomain',settings.gdomain==='co.nz');
+  S=keepS2;settings=JSON.parse(keepSettings);
+
+  /* ---- sync: pure helpers ---- */
+  function col(id,links,collapsed){return{id:id,name:id,collapsed:!!collapsed,links:links.map(function(x){return{id:x,title:x,url:'https://'+x+'.com/'}})}}
+  function dc(cols,prefs){var d={v:1,collections:cols};if(prefs)d.prefs=prefs;return d}
+  var D1=dc([col('C1',['a','b'])]),D2=dc([col('C1',['a','b','c'])]),D1c=dc([col('C1',['a','b'],true)],{theme:'core'});
+  function Lc(o){return Object.assign({corrupt:false,untouched:false,dirty:false,rev:'r1',doc:D1},o)}
+  function Sv(o){return Object.assign({status:'ok',rev:'r2',doc:D2},o)}
+  var P=planSync;
+  T('plan: corrupt local never syncs',P(Lc({corrupt:true,dirty:true}),Sv())==='none'&&P(Lc({corrupt:true}),{status:'empty'})==='none'&&P(Lc({corrupt:true}),Sv({status:'unreadable'}))==='none');
+  T('plan: unreadable server',P(Lc(),Sv({status:'unreadable'}))==='unreadable');
+  T('plan: empty server and untouched seed -> none',P(Lc({untouched:true,rev:null}),{status:'empty'})==='none');
+  T('plan: empty server, never synced, has data -> offer-upload',P(Lc({rev:null,dirty:true}),{status:'empty'})==='offer-upload');
+  T('plan: empty server after a sync -> reset (never an empty adopt)',P(Lc(),{status:'empty'})==='reset'&&P(Lc({dirty:true}),{status:'empty'})==='reset');
+  T('plan: same rev, dirty -> push; clean -> none',P(Lc({rev:'r2',dirty:true}),Sv())==='push'&&P(Lc({rev:'r2'}),Sv())==='none');
+  T('plan: only collapsed/prefs differ -> adopt-quiet, even when dirty',P(Lc({dirty:true}),Sv({doc:D1c}))==='adopt-quiet'&&P(Lc({rev:null}),Sv({doc:D1c}))==='adopt-quiet');
+  T('plan: untouched seed adopts',P(Lc({untouched:true,rev:null}),Sv())==='adopt');
+  T('plan: first connect with data on both sides -> conflict',P(Lc({rev:null}),Sv())==='conflict'&&P(Lc({rev:null,dirty:true}),Sv())==='conflict');
+  T('plan: clean and server newer -> adopt',P(Lc(),Sv())==='adopt');
+  T('plan: dirty and server newer -> conflict',P(Lc({dirty:true}),Sv())==='conflict');
+  T('sameContent ignores collapsed and prefs; sameAll does not',sameContent(D1,D1c)&&!sameAll(D1,D1c)&&!sameContent(D1,D2)&&sameAll(D1,JSON.parse(JSON.stringify(D1))));
+  T('canon sorts keys',canon({b:1,a:[{d:1,c:2}]})==='{"a":[{"c":2,"d":1}],"b":1}');
+  T('diffCount counts added, removed and changed links',diffCount(D1,D2)===1&&diffCount(D2,D1)===1&&diffCount(D1,D1c)===0);
+  T('acceptRemote refuses v:2, a missing v, a non-object and skipped items',acceptRemote({v:2,collections:[]})===null&&acceptRemote({collections:[]})===null&&acceptRemote(null)===null&&acceptRemote('x')===null&&acceptRemote({v:1,collections:[{name:'x',links:[{url:'javascript:x'}]}]})===null);
+  var ar=acceptRemote({v:1,collections:[{id:'c',name:'\u202Eevil',links:[{id:'l',title:'a\u2066b\u2069c',url:'a.com'}]}],prefs:{theme:'core',evil:1}});
+  T('acceptRemote strips bidi controls and keeps only known prefs',ar&&ar.collections[0].name==='evil'&&ar.collections[0].links[0].title==='abc'&&canon(ar.prefs)==='{"theme":"core"}');
+  v=validateState({collections:[],prefs:{theme:'evil',gdomain:'evil.com',newTab:'yes',icons:true,extra:1}},false);
+  T('validateState keeps only valid known prefs',v.ok&&canon(v.prefs)==='{"icons":true}');
+  T('validateState: no prefs -> null; old backups (no prefs) still import',validateState({v:1,collections:[]},true).prefs===null&&validateState({collections:[]},false).ok);
+  T('prefs round-trip through cleanPrefs',canon(cleanPrefs(currentPrefs()))===canon(currentPrefs()));
+
+  /* ---- sync: behaviour against a fake server and an in-memory store ---- */
+  function fakeServer(){
+    var s={rev:null,doc:null,n:0,puts:0,gets:0,mode:'',log:[],onPut:null};
+    function R(status,j,txt,hd){return{status:status,headers:{get:function(k){return hd&&hd[k]!==undefined?hd[k]:null}},text:function(){return Promise.resolve(txt!==undefined?txt:JSON.stringify(j))}}}
+    function write(st){s.doc=JSON.parse(JSON.stringify(st));s.rev='r'+(++s.n);return R(200,{rev:s.rev})}
+    s.fetch=function(url,o){
+      return Promise.resolve().then(function(){
+        var meth=o.method||'GET',body=o.body?JSON.parse(o.body):null;
+        s.log.push(meth+' '+url);
+        if(s.mode==='net')throw new TypeError('network down');
+        if(s.mode==='html')return R(200,0,'<html>proxy page</html>');
+        if(url==='/api/health')return R(200,{ok:true});
+        if(url==='/api/login')return body.pin==='000042'?R(200,{token:'tok'+(++s.n)}):R(401,{error:'Wrong PIN'});
+        if(url==='/api/logout')return R(204,0,'');
+        if(s.mode==='401')return R(401,{error:'Sign in required'});
+        if(s.mode==='429')return R(429,{error:'Too many'},undefined,{'Retry-After':'30'});
+        if(s.mode==='500')return R(500,{error:'Server error'});
+        if(s.mode==='404')return R(404,{error:'Not found'});
+        if(meth==='GET'){s.gets++;return s.doc?R(200,{rev:s.rev,state:s.doc}):R(404,{error:'empty',empty:true})}
+        s.puts++;
+        if(s.onPut){var f=s.onPut;s.onPut=null;f()}
+        if(!s.doc)return body.baseRev===null?write(body.state):R(409,{rev:null});
+        if(body.baseRev!==s.rev)return R(409,{rev:s.rev,state:s.doc});
+        return canon(body.state)===canon(s.doc)?R(200,{rev:s.rev}):write(body.state);
+      });
+    };
+    return s;
+  }
+  function serve(d,rev){var s=fakeServer();if(d){s.doc=JSON.parse(JSON.stringify(d));s.rev=rev||'r1';s.n=1}return s}
+  async function sandbox(fn){
+    var k={S:S,state:state,set:JSON.stringify(settings),th:document.documentElement.dataset.theme,sc:ui.saveError,co:ui.corrupt,pp:ui.pullPending,ren:ui.renaming,tf:net.fetch,
+      sy:{status:sy.status,msg:sy.msg,until:sy.until,conflict:sy.conflict,probe:sy.probe,force:sy.force,sq:sy.sq,q:sy.q}};
+    S=memStore();ui.saveError=false;ui.corrupt=false;ui.pullPending=false;ui.renaming=null;
+    sy.status='off';sy.msg='';sy.until=0;sy.conflict=null;sy.probe='unknown';sy.force=true;sy.sq=null;sy.q=Promise.resolve();clearTimeout(sy.pushTimer);sy.pushTimer=null;
+    try{await fn()}
+    finally{
+      clearTimeout(sy.pushTimer);ui.toasts.forEach(function(t){clearTimeout(t.timer)});ui.toasts=[];
+      S=k.S;state=k.state;settings=JSON.parse(k.set);document.documentElement.dataset.theme=k.th;
+      ui.saveError=k.sc;ui.corrupt=k.co;ui.pullPending=k.pp;ui.renaming=k.ren;net.fetch=k.tf;Object.assign(sy,k.sy);
+    }
+  }
+  function connect(srv){net.fetch=srv.fetch;load();patchMeta(function(m){m.token='tok'})}
+  function localEdit(t){mutate(function(st){addLink(st,st.collections[0].id,t||'Mine','https://mine.com/')});clearTimeout(sy.pushTimer)}
+  function ids0(){return state.collections[0].links.map(function(l){return l.title}).join(',')} // titles: ids of new links are random
+  async function settle(){await sy.q}
+
+  async function syncTests(){
+    await sandbox(async function(){
+      var srv=serve(dc([col('C1',['a','b'])],{theme:'core',gdomain:'co.nz'}));connect(srv);
+      T('untouched seed after load: meta untouched, no rev',readMeta().untouched===true&&readMeta().rev===null);
+      await syncNow();
+      var m=readMeta();
+      T('adopt: untouched computer takes the server copy and prefs',ids0()==='a,b'&&settings.gdomain==='co.nz'&&document.documentElement.dataset.theme==='core'&&S.getItem(KEY).indexOf('"a"')>0);
+      T('adopt: meta is clean and never dirty, nothing pushed, no push scheduled',m.rev==='r1'&&!m.dirty&&!m.untouched&&srv.puts===0&&sy.pushTimer===null&&sy.status==='ok');
+      await syncNow();await syncNow();
+      T('no ping-pong: repeated syncs change nothing and never PUT',srv.puts===0&&readMeta().rev==='r1'&&!readMeta().dirty);
+      localEdit('c');
+      T('an edit marks dirty and bumps edit',readMeta().dirty&&readMeta().edit===1);
+      await pushNow();
+      T('push: server has the edit, rev advanced, clean',srv.puts===1&&srv.rev==='r2'&&srv.doc.collections[0].links.length===3&&readMeta().rev==='r2'&&!readMeta().dirty);
+      T('push sends prefs with the links',srv.doc.prefs&&srv.doc.prefs.gdomain==='co.nz');
+      await syncNow();
+      T('after our own push a sync is a no-op',srv.puts===1&&readMeta().rev==='r2');
+    });
+    await sandbox(async function(){
+      var srv=serve(D1);connect(srv);await syncNow();
+      srv.onPut=function(){localEdit('second')};
+      localEdit('first');
+      await pushNow();
+      T('an edit made while a push is in flight is not lost: a second push carries it',srv.puts===2&&srv.doc.collections[0].links.length===4&&!readMeta().dirty);
+    });
+    await sandbox(async function(){
+      var srv=serve(D1);connect(srv);await syncNow();
+      localEdit('mine');srv.doc=JSON.parse(JSON.stringify(D2));srv.rev='r2';
+      await syncNow();
+      var st=window.StartDeck.status();
+      T('dirty + newer server -> conflict, nothing changed or pushed',st.status==='conflict'&&st.kind==='conflict'&&srv.puts===0&&ids0()==='a,b,mine'&&st.counts.local===3&&st.counts.server===3);
+      localEdit('more');await pushNow();
+      T('a pending conflict blocks pushing',srv.puts===0);
+      window.StartDeck.keepLocal();await settle();
+      T('keep mine: pushes, server copy saved to .lost',srv.puts>=1&&srv.doc.collections[0].links.some(function(l){return l.title==='mine'})&&JSON.parse(S.getItem(LOST)).side==='server'&&sy.conflict===null&&!readMeta().dirty);
+    });
+    await sandbox(async function(){
+      var srv=serve(D1);connect(srv);await syncNow();
+      localEdit('mine');srv.doc=JSON.parse(JSON.stringify(D2));srv.rev='r2';
+      await syncNow();
+      window.StartDeck.useServer();
+      T('use synced: local replaced, this computer\'s copy saved to .lost, clean',ids0()==='a,b,c'&&JSON.parse(S.getItem(LOST)).side==='local'&&JSON.stringify(JSON.parse(S.getItem(LOST)).doc).indexOf('mine')>0&&readMeta().rev==='r2'&&!readMeta().dirty&&srv.puts===0);
+      window.StartDeck.dismissLost();T('dismissLost removes the safety copy',S.getItem(LOST)===null);
+    });
+    await sandbox(async function(){
+      var srv=serve(D2);connect(srv);localEdit('mine');
+      await syncNow();
+      var st=window.StartDeck.status();
+      T('first connect with data on both sides -> conflict "first", nothing adopted',st.status==='conflict'&&st.kind==='first'&&ids0().indexOf('mine')>=0&&srv.puts===0);
+    });
+    await sandbox(async function(){
+      var srv=serve(null);connect(srv);
+      await syncNow();
+      T('empty server + untouched seed: nothing happens',sy.status==='ok'&&srv.puts===0&&sy.conflict===null);
+      localEdit('mine');await syncNow();
+      T('empty server + data never synced -> offer-upload, nothing sent',window.StartDeck.status().kind==='offer-upload'&&srv.puts===0);
+      window.StartDeck.uploadLocal();await settle();
+      T('uploadLocal sends it to the empty server',srv.puts===1&&srv.doc.collections[0].links.length===4&&readMeta().rev===srv.rev);
+      srv.doc=null;srv.rev=null;localEdit('x');
+      await pushNow();
+      T('server wiped after a sync: PUT gets 409 rev:null -> reset offer, never an empty adopt',window.StartDeck.status().kind==='reset'&&ids0().indexOf('x')>=0&&srv.doc===null);
+    });
+    await sandbox(async function(){
+      var srv=serve({v:1,collections:[{name:'x',links:[{url:'javascript:x'}]}]});connect(srv);
+      await syncNow();
+      T('unreadable server copy is never adopted',window.StartDeck.status().kind==='unreadable'&&srv.puts===0&&state.collections[0].name==='Start');
+    });
+    await sandbox(async function(){
+      var srv=serve(D2);connect(srv);
+      S.setItem(KEY,'{not json');ui.corrupt=false;load();
+      T('corrupt local: load flags it',ui.corrupt===true);
+      patchMeta(function(m){m.dirty=true;m.untouched=false;m.rev='r1'});
+      await syncNow();await pushNow();
+      T('corrupt local data is neither replaced nor pushed',srv.puts===0&&sy.status==='error'&&S.getItem(KEY)==='{not json');
+      var b=el('button',{'data-act':'fresh'});document.body.appendChild(b);b.click();b.remove();
+      T('"Start fresh" after corrupt data never marks dirty (a seed is not pushed)',ui.corrupt===false&&readMeta().untouched===true&&!readMeta().dirty&&readMeta().rev===null);
+      await pushNow();T('...and pushNow refuses an untouched seed',srv.puts===0);
+    });
+    await sandbox(async function(){
+      var srv=serve(D2);connect(srv);
+      patchMeta(function(m){m.rev='r9';m.dirty=true;m.untouched=false});
+      S.removeItem(KEY);load();
+      var m=readMeta();
+      T('re-seed guard: storage wiped -> rev and dirty reset, token kept',m.rev===null&&!m.dirty&&m.untouched&&m.token==='tok');
+      commitPrefs();
+      T('a preference edit on an untouched seed does not clear untouched',readMeta().untouched&&readMeta().dirty);
+      await pushNow();T('...and the untouched seed is still not pushed',srv.puts===0);
+      localEdit('real');
+      T('a link edit clears untouched',!readMeta().untouched);
+    });
+    await sandbox(async function(){
+      var srv=serve(D1);connect(srv);sy.probe='yes';
+      srv.mode='html';await syncNow();T('proxy HTML reply with 200 -> offline, never adopted',sy.status==='offline'&&ids0()!=='a,b');
+      srv.mode='net';await syncNow();T('network error -> offline',sy.status==='offline');
+      srv.mode='500';await syncNow();T('500 -> error with the server message',sy.status==='error'&&sy.msg==='Server error');
+      srv.mode='404';await syncNow();T('404 without empty:true is an error, not "empty"',sy.status==='error'&&sy.conflict===null);
+      srv.mode='429';await syncNow();T('429 -> paused until Retry-After, token kept',sy.status==='paused'&&sy.until>Date.now()&&readMeta().token==='tok');
+      var g=srv.gets;await syncNow();T('while paused no further request is made',srv.gets===g);
+      sy.status='ok';
+      patchMeta(function(m){m.rev='r1';m.dirty=true;m.untouched=false});
+      srv.mode='401';await syncNow();
+      var m2=readMeta();
+      T('401 clears only the token: rev and dirty are kept',sy.status==='signin'&&m2.token===''&&m2.rev==='r1'&&m2.dirty===true);
+    });
+    await sandbox(async function(){
+      var srv=serve(D1);net.fetch=srv.fetch;load();
+      T('signIn rejects a bad PIN format without a request',(await signIn('12ab')).ok===false&&srv.log.length===0);
+      var r=await signIn('111111');
+      T('wrong PIN -> not ok, no token',r.ok===false&&readMeta().token==='');
+      r=await signIn('000042');
+      T('right PIN -> token stored, untouched computer adopts the server copy',r.ok===true&&readMeta().token!==''&&ids0()==='a,b'&&srv.puts===0);
+      await signOut();
+      T('signOut clears the token, keeps rev, and tells the server',readMeta().token===''&&readMeta().rev==='r1'&&srv.log.indexOf('POST /api/logout')>=0&&sy.status==='signin');
+    });
+    await sandbox(async function(){
+      var srv=serve(D1);connect(srv);await syncNow();
+      srv.doc=JSON.parse(JSON.stringify(D2));srv.rev='r2';
+      ui.renaming='C1';
+      await syncNow();
+      T('a pull waits while a rename is in progress',ids0()==='a,b'&&ui.pullPending===true);
+      ui.renaming=null;flushPending();await settle();
+      T('...and applies when the user is done',ids0()==='a,b,c'&&ui.pullPending===false);
+    });
+    await sandbox(async function(){
+      var srv=serve(D1);connect(srv);var calls=0;net.fetch=function(){calls++;return srv.fetch.apply(null,arguments)};
+      sy.force=false;await syncNow();await signIn('000042');await pushNow();
+      T('no request in ?test (or file:) unless forced',calls===0);
+      sy.force=true;ui.saveError=true;await syncNow();
+      T('no request while saving is failing',calls===0);
+      ui.saveError=false;srv.mode='html';await syncNow();
+      T('a server without the API (non-JSON health) -> off, one probe, nothing else',sy.status==='off'&&sy.probe==='no'&&srv.log.join()==='GET /api/health');
+    });
+    await sandbox(async function(){
+      var srv=serve(D1);connect(srv);await syncNow();localEdit('keep');
+      srv.mode='net';await pushNow();
+      T('offline edit stays dirty and local',readMeta().dirty&&sy.status==='offline'&&ids0()==='a,b,keep');
+      srv.mode='';await syncNow();
+      T('back online: the offline edit is pushed on the next sync without another edit',srv.puts===1&&!readMeta().dirty&&srv.doc.collections[0].links.length===3);
+    });
+    /* ---- sync UI ---- */
+    var oc={probe:'yes',can:true,last:Date.UTC(2026,0,1,5,32),until:Date.UTC(2026,0,1,5,47)};
+    function SL(st,o){return syncLabel(st,Object.assign({},oc,o||{}))}
+    T('syncLabel: every state has a glyph and words',['off','signin','ok','syncing','offline','conflict','paused','error'].every(function(x){var l=SL(x);return l.glyph&&l.label&&l.full.indexOf(l.label)>=0}));
+    T('syncLabel texts',SL('syncing').full==='↻ Syncing...'&&SL('offline').full==='! Offline, saved here'&&SL('conflict').full==='! Conflict: choose'&&SL('error').full==='✕ Sync error'&&SL('off',{probe:'no'}).label==='Sync: off'&&SL('signin').label==='Sync: sign in');
+    T('syncLabel name: words only, no glyph, for every state',['off','signin','ok','syncing','offline','conflict','paused','error'].every(function(k){var n=SL(k,{probe:'no',last:0,until:0}).name;return /^[A-Za-z]/.test(n)&&!/[○↻✓✕!]/.test(n)})&&SL('ok',{last:0}).name.indexOf('Synced ')===0);
+    T('syncLabel: Connecting only while the first probe is pending',SL('off',{probe:'unknown'}).label==='Connecting...'&&SL('off',{probe:'unknown',can:false}).label==='Sync: off');
+    T('syncLabel: Synced and Paused carry a HH:MM clock time',/^✓ Synced \d\d:\d\d$/.test(SL('ok').full)&&/^! Paused until \d\d:\d\d$/.test(SL('paused').full));
+    T('fmtClock is zero-padded 24-hour',/^\d\d:\d\d$/.test(fmtClock(Date.UTC(2026,0,1,5,3))));
+    T('plural',plural(1,'link')==='1 link'&&plural(0,'link')==='0 links'&&plural(41,'synced link')==='41 synced links');
+    var cn={local:3,server:41,localCols:1,serverCols:6};
+    var dt=decisionText({kind:'first',counts:cn});
+    T('decision first: counts, both choices, consequences',dt.msg==='This computer has 3 links in 1 collection. The synced copy has 41 links in 6 collections.'&&dt.use.label==='Use the 41 synced links'&&dt.keep.label==="Upload this computer's 3 links"&&/copy is kept/.test(dt.use.conseq)&&/copy is kept/.test(dt.keep.conseq));
+    dt=decisionText({kind:'conflict',counts:cn});
+    T('decision conflict: equal choices with counts',dt.use.label==='Use the synced copy (41)'&&dt.keep.label==='Keep this computer (3)');
+    dt=decisionText({kind:'offer-upload',counts:{local:44,server:0,localCols:2,serverCols:0}});
+    T('decision offer-upload: one choice',dt.msg==="Nothing is synced yet. Upload this computer's 44 links?"&&dt.use===null&&!!dt.keep);
+    T('decision reset and unreadable: upload/replace only, never "use synced"',decisionText({kind:'reset',counts:cn}).use===null&&decisionText({kind:'unreadable',counts:cn}).use===null&&/could not be read/.test(decisionText({kind:'unreadable',counts:cn}).msg)&&/reset/.test(decisionText({kind:'reset',counts:cn}).msg));
+    T('decision singular wording',decisionText({kind:'offer-upload',counts:{local:1,server:0,localCols:1,serverCols:0}}).keep.label==="Upload this computer's 1 link");
+    T('pinOk accepts exactly six digits',pinOk('123456')&&!pinOk('12345')&&!pinOk('1234567')&&!pinOk('12345a')&&!pinOk(''));
+    T('isInsecureRemote: http off localhost only',isInsecureRemote('http:','nas.example.com')&&isInsecureRemote('http:','192.168.1.5')&&!isInsecureRemote('http:','localhost')&&!isInsecureRemote('http:','127.0.0.1')&&!isInsecureRemote('http:','[::1]')&&!isInsecureRemote('https:','nas.example.com'));
+    T('sign-out warns only for unsent real changes',needsSignOutWarning({dirty:true,untouched:false})&&!needsSignOutWarning({dirty:true,untouched:true})&&!needsSignOutWarning({dirty:false,untouched:false}));
+    $('sdlg').showModal();
+    T('dialogOpen() and busy() include the sync dialog (shortcuts, paste and pulls wait behind it)',dialogOpen()===true&&!!busy());
+    $('sdlg').close();
+    T('...and are clear again once it closes',!dialogOpen()&&!busy());
+    var cols=$('cols'),sentinel=el('i',{id:'sentinel'});cols.appendChild(sentinel);
+    var kc=sy.conflict;
+    sy.conflict={kind:'conflict',server:{status:'ok'},counts:cn};sUi.sig='';renderSync();
+    var bn=$('syncBanners').firstChild,btn=bn&&bn.querySelector('button');
+    T('conflict banner is built with two equal buttons and no preselection',!!bn&&bn.querySelectorAll('button').length===2&&!bn.querySelector('.primary')&&!bn.hasAttribute('role'));
+    btn.focus();renderSync();renderSync();
+    T('renderSync is idempotent: same banner node, focus kept, #cols untouched',$('syncBanners').firstChild===bn&&document.activeElement===btn&&$('sentinel')===sentinel);
+    sy.conflict={kind:'conflict',server:{status:'ok'},counts:{local:4,server:41,localCols:1,serverCols:6}};renderSync();
+    T('a changed decision rebuilds the banner and focus falls back to the Sync button',$('syncBanners').firstChild!==bn&&document.activeElement===$('syncBtn'));
+    sy.conflict=kc;sUi.sig='';renderSync();sentinel.remove();
+    T('readLost ignores junk',(function(){var k=S;S=memStore();S.setItem(LOST,'{bad');var a=readLost();S.setItem(LOST,JSON.stringify({side:'x'}));var b=readLost();S.setItem(LOST,JSON.stringify({side:'local',at:1,doc:D1}));var c=readLost();S=k;return a===null&&b===null&&!!c})());
+    await sandbox(async function(){
+      var srv=serve(D1);connect(srv);sy.probe='yes';patchMeta(function(m){m.token=''});sUi.sig='';
+      T('first-run banner: served page, untouched, signed out',bannerKind(readMeta())==='first');
+      S.setItem(FIRSTRUN,'1');T('...hidden after Not now (per-device key)',bannerKind(readMeta())==='');
+      S.removeItem(FIRSTRUN);localEdit('x');T('...never shown once links were changed',bannerKind(readMeta())==='');
+      patchMeta(function(m){m.rev='r1'});sy.status='signin';T('sign-in-again banner after a 401 on a device that had synced',bannerKind(readMeta())==='again');
+      patchMeta(function(m){m.token='tok'});T('...not when signed in',bannerKind(readMeta())==='');
+      sy.probe='no';patchMeta(function(m){m.token='';m.rev=null});T('no banners on a server without the API',bannerKind(readMeta())==='');
+      sUi.sig='';renderSync();
+    });
+    await sandbox(async function(){
+      var srv=serve(D1);connect(srv);await syncNow();
+      var real=window.confirm;window.confirm=function(){return true};
+      var pre=ids0();
+      doImport(new File([JSON.stringify({v:1,collections:[{name:'Imp',links:[{url:'https://z.com/',title:'z'}]}]})],'b.json'));
+      await new Promise(function(r){setTimeout(r,80)});
+      var imported=ids0()==='z';
+      await pushNow();
+      srv.doc=JSON.parse(JSON.stringify(D2));srv.rev='r9';
+      await syncNow();
+      var adopted=ids0()==='a,b,c';
+      undoLast();
+      window.confirm=real;
+      T('Import then a later sync, then Undo: restores the links from before the import',imported&&adopted&&ids0()===pre&&readMeta().dirty,[imported,adopted,ids0(),pre]);
+    });
+  }
+  function finish(){
+    var fails=rows.filter(function(r){return !r[1]}).length;
+    document.title=fails?'TESTS FAILED':'TESTS OK';
+    document.body.textContent='';
+    document.body.appendChild(el('h1',{text:document.title+' ('+(rows.length-fails)+'/'+rows.length+' passed)'}));
+    document.body.appendChild(el('pre',{text:rows.map(function(r){return (r[1]?'PASS ':'FAIL ')+r[0]}).join('\n')}));
+  }
+  syncTests().then(finish,function(e){T('sync tests did not finish: '+(e&&e.stack||e),false);finish()});
+}
+
+/* ---------- 8. boot ---------- */
+function tickClock(){$('clock').textContent=new Date().toLocaleString('en-AU',{dateStyle:'medium',timeStyle:'short'})}
+if(TEST){runTests()}
+else{
+  loadSettings();
+  load();
+  render();
+  tickClock();setInterval(tickClock,30000);
+  renderSync();
+  syncNow(); // no-op on file:// or a server without the API
+}
+})();
+</script>
+</body>
+</html>

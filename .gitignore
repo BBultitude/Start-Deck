@@ -1,0 +1,17 @@
+# Secrets
+.env
+.env.*
+
+# Local data
+.data/
+/data/
+
+# Editors / local tooling
+.vscode/
+.idea/
+.remember/
+.playwright-mcp/
+node_modules/
+
+# Stray browser-test screenshots saved to the repo root
+/*.png

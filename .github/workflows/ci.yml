@@ -1,0 +1,21 @@
+name: CI
+
+on:
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Node 26 (the project's LTS line) runs in a container, the same pattern as the Trivy scan, so no unpinned setup action is needed.
+      - name: Server tests (Node 26)
+        run: docker run --rm -v "$PWD":/app:ro -w /app node:26-alpine node --test server/*.test.mjs
+      - name: Client self-check (headless Chrome)
+        run: |
+          google-chrome --headless=new --no-sandbox --virtual-time-budget=10000 --dump-dom "file://$PWD/index.html?test" > dom.html
+          grep -q "<title>TESTS OK</title>" dom.html || { grep -E "<h1>|^FAIL" dom.html; exit 1; }

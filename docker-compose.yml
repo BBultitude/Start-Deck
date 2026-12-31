@@ -1,0 +1,26 @@
+services:
+  start-deck:
+    build: .
+    image: ghcr.io/bbultitude/start-deck:edge
+    restart: unless-stopped
+    # Never publish this port beyond localhost; put a TLS-terminating edge in front (see README).
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - start-deck-data:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    # Settings come from your shell or a `.env` file next to this file (mode 600, never committed).
+    # STARTDECK_DATA_DIR and STARTDECK_PORT are fixed by the image and not passed.
+    environment:
+      STARTDECK_PIN: ${STARTDECK_PIN:?set a 6-digit STARTDECK_PIN in .env}
+      STARTDECK_CLIENT_IP_HEADER: ${STARTDECK_CLIENT_IP_HEADER:-}
+      STARTDECK_TRUSTED_PROXIES: ${STARTDECK_TRUSTED_PROXIES:-}
+
+volumes:
+  start-deck-data:

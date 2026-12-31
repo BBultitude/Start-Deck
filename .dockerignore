@@ -1,0 +1,12 @@
+.git
+.env
+.env.*
+.data
+.remember
+.playwright-mcp
+.github
+.vscode
+Docs
+server/*.test.mjs
+*.png
+*.md
