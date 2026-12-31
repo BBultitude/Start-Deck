@@ -1670,8 +1670,9 @@ function doImport(file){
   if(!needEdit())return;
   if(!file)return;
   if(file.size>MAX_IMPORT){pushToast('That file is over 2 MB.',null,{kind:'error'});return}
-  file.text().then(function(txt){
-    var p,t0=txt.replace(/^\uFEFF/,'').replace(/^\s+/,'').charAt(0);
+  return file.text().then(function(txt){ // returned so the tests can wait for the real read instead of guessing a delay
+    txt=txt.replace(/^\uFEFF/,''); // file.text() already drops a byte-order mark; this keeps the parse the same for any other source
+    var p,t0=txt.replace(/^\s+/,'').charAt(0);
     if(t0!=='{'&&t0!=='['){ // not JSON: a browser bookmarks export (Netscape HTML), or something else
       if(!looksLikeBookmarks(txt)){pushToast('That file is not a Start-Deck backup or a browser bookmarks export. Nothing was changed.',null,{kind:'error'});return}
       var raw=parseBookmarks(txt);
@@ -2136,6 +2137,8 @@ function runTests(){
     return s;
   }
   function serve(d,rev){var s=fakeServer();if(d){s.doc=JSON.parse(JSON.stringify(d));s.rev=rev||'r1';s.n=1}return s}
+  // doImport only uses file.size and file.text(). A stand-in that resolves at once keeps these rows off real file I/O, which headless Chrome's virtual clock does not wait for (the e2e script covers the real picker).
+  function fakeFile(parts){var t=parts.join('');return{size:t.length,text:function(){return Promise.resolve(t)}}}
   async function sandbox(fn){
     var k={S:S,state:state,set:JSON.stringify(settings),th:document.documentElement.dataset.theme,ch:theme,mq:mql,sc:ui.saveError,co:ui.corrupt,pp:ui.pullPending,ren:ui.renaming,tf:net.fetch,
       sy:{status:sy.status,msg:sy.msg,until:sy.until,conflict:sy.conflict,probe:sy.probe,force:sy.force,sq:sy.sq,q:sy.q}};
@@ -2394,7 +2397,7 @@ function runTests(){
       ui.drag={type:'link',id:'a'};ui.drop={colId:'C1',beforeId:null};document.dispatchEvent(new Event('drop',{cancelable:true}));
       await wait(200); // a drop sets ui.justDragged for 150 ms, which swallows clicks
       var cf=window.confirm,asked=0;window.confirm=function(){asked++;return false};
-      doImport(new File(['{"v":1,"collections":[]}'],'x.json'));for(var k=0;k<30&&!asked;k++)await wait(10); // if the guard were gone the confirm would be asked once the file is read; never restore the real one before that
+      await doImport(fakeFile(['{"v":1,"collections":[]}'])); // if the guard were gone the confirm would be asked once the file is read; never restore the real one before that
       window.confirm=cf;
       openDialog({colId:'C1'});
       T('View: every mutating path is refused (clicks, F2, Alt+arrows, drag, drop, import, dialog)',canon(state)===before&&!$('dlg').open&&ui.renaming===null&&!dragStarted&&ui.drag===null&&asked===0&&!ev.defaultPrevented);
@@ -2730,7 +2733,7 @@ function runTests(){
       var real=window.confirm;window.confirm=function(){return true};
       var pre=ids0();
       ui.editMode=true;
-      doImport(new File([JSON.stringify({v:1,collections:[{name:'Imp',links:[{url:'https://z.com/',title:'z'}]}]})],'b.json'));
+      await doImport(fakeFile([JSON.stringify({v:1,collections:[{name:'Imp',links:[{url:'https://z.com/',title:'z'}]}]})]));
       await new Promise(function(r){setTimeout(r,80)});
       var imported=ids0()==='z';
       await pushNow();
@@ -3027,7 +3030,7 @@ function runTests(){
       var vd=validateState(JSON.parse(JSON.stringify(data)),true);
       T('dup: a JSON restore keeps every link, repeats included, and counts them for the confirm text',vd.ok&&vd.data.collections[0].links.length===2&&vd.data.collections[1].links.length===1&&repeatedUrls(vd.data)===2&&repeatedUrls(dc([mkd('A',['https://a.example.com/'])]))===0);
       setup();var before=canon(state),asked='',cf=window.confirm;window.confirm=function(m){asked=m;return false};
-      doImport(new File([JSON.stringify(data)],'b.json'));for(var k=0;k<100&&!asked;k++)await wait(10); // file.text() is real I/O: never put the real confirm back before it has asked
+      await doImport(fakeFile([JSON.stringify(data)])); // file.text() is real I/O: never put the real confirm back before it has asked
       window.confirm=cf;
       T('dup: the restore confirm says how many repeated URLs the file has and that all are kept; declining changes nothing',asked.indexOf('2 repeated URLs in the file, all kept')>=0&&canon(state)===before);
       setEdit(false);
@@ -3035,7 +3038,6 @@ function runTests(){
     /* ---- TASK-018 browser bookmarks import ---- */
     await sandbox(async function(){
       var wait=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
-      var until=async function(f,max){for(var k=0;k<(max||100)&&!f();k++)await wait(10)}; // file.text() is real I/O, so poll instead of guessing a delay
       function names(raw){return raw.cols.map(function(c){return c.name}).join('|')}
       function lastToast(){var t=ui.toasts[ui.toasts.length-1];return t?t.msg:''}
       function mkd(id,urls){return{id:id,name:id,collapsed:false,links:urls.map(function(u,i){return{id:id+i,title:id+i,url:u}})}}
@@ -3072,11 +3074,11 @@ function runTests(){
       T('bookmarks: planning stops at the collection limit and counts the links of the collections it could not add',pl.cols.length===1&&pl.add===1&&pl.over===2);
       // the dialog: View mode refuses, Edit mode previews, nothing changes until Add
       state=dc([mkd('A',['https://a.example.com/'])]);save();render();
-      var file=function(t){return new File([t],'bookmarks.html')};
-      ui.editMode=false;doImport(file(CHROME));await until(function(){return $('sdlg').open},50); // a refusal must still be refused after the file has had time to be read
+      var file=function(t){return fakeFile([t])};
+      ui.editMode=false;await doImport(file(CHROME));
       T('bookmarks: in View mode an import is refused and no preview opens',!$('sdlg').open&&!ui.bm);
       setEdit(true);var before=canon(state);
-      doImport(file(HOSTILE+'<DL><p><DT><H3>Dup</H3><DL><p><DT><A HREF="https://a.example.com">same as mine</A></DL></DL>'));await until(function(){return $('sdlg').open});
+      await doImport(file(HOSTILE+'<DL><p><DT><H3>Dup</H3><DL><p><DT><A HREF="https://a.example.com">same as mine</A></DL></DL>'));
       var cancel=document.querySelector('#sbody [data-act="sdlg-cancel"]'),lis=$('sbody').querySelectorAll('li');
       T('bookmarks: Edit mode opens a preview with the counts, the collection names as plain text, Cancel focused, and nothing changed yet',$('sdlg').open&&sUi.view==='bookmarks'&&$('sdT').textContent==='Import bookmarks'&&$('bmSum').textContent==='Add 4 links in 1 collection. Your current links are kept.'&&lis.length===1&&lis[0].textContent==='<b>x</b> bold evil (4)'&&lis[0].children.length===0&&$('bmSkip').textContent==='Skipped: 1 duplicate, 5 unusable.'&&document.activeElement===cancel&&canon(state)===before,[$('sbody').textContent]);
       document.querySelector('[data-act="bm-add"]').click();
@@ -3086,23 +3088,23 @@ function runTests(){
       undoLast();
       T('bookmarks: Undo puts the links back exactly as they were',canon(state)===before&&lastToast()==='Import undone.');
       // a second preview that has become stale: the plan is rebuilt from the links as they are when Add is pressed
-      doImport(file(CHROME));await until(function(){return $('sdlg').open});
+      await doImport(file(CHROME));
       state=dc([mkd('A',['https://loose.example.com/','https://news.example.com/a','https://local.example.com/','https://other.example.com/'])]);save();
       document.querySelector('[data-act="bm-add"]')&&document.querySelector('[data-act="bm-add"]').click();
       T('bookmarks: if everything in the file is already there by the time Add is pressed, nothing is added',state.collections.length===1&&lastToast()==='Nothing new to add.'&&!$('sdlg').open);
       // nothing to add / not bookmarks / empty
-      doImport(file(HEAD+'<DL><p><DT><H3>Empty</H3><DL><p></DL></DL>'));await until(function(){return $('sdlg').open});
+      await doImport(file(HEAD+'<DL><p><DT><H3>Empty</H3><DL><p></DL></DL>'));
       T('bookmarks: a bookmarks file with nothing in it previews "Nothing new to add" with only a Close button',$('sdlg').open&&$('bmSum').textContent==='Nothing new to add.'&&!document.querySelector('[data-act="bm-add"]')&&document.querySelector('#sbody [data-act="sdlg-cancel"]').textContent==='Close');
       $('sdlg').close();
       before=canon(state);
-      ui.toasts=[];doImport(file('just some text'));await until(function(){return ui.toasts.length});
+      ui.toasts=[];await doImport(file('just some text'));
       T('bookmarks: a file that is neither a backup nor bookmarks is refused with a message and changes nothing',!$('sdlg').open&&lastToast()==='That file is not a Start-Deck backup or a browser bookmarks export. Nothing was changed.'&&canon(state)===before);
-      ui.toasts=[];doImport(file(''));await until(function(){return ui.toasts.length});
+      ui.toasts=[];await doImport(file(''));
       T('bookmarks: an empty file is refused the same way',!$('sdlg').open&&lastToast().indexOf('not a Start-Deck backup')>=0&&canon(state)===before);
       var cf=window.confirm,asked='';window.confirm=function(m){asked=m;return false};
-      doImport(new File(['﻿'+JSON.stringify({v:1,collections:[mkd('X',['https://r.example.com/'])]})],'b.json'));await until(function(){return asked});window.confirm=cf;
+      await doImport(fakeFile(['﻿'+JSON.stringify({v:1,collections:[mkd('X',['https://r.example.com/'])]})]));window.confirm=cf;
       T('bookmarks: a JSON backup (even with a byte-order mark) still takes the restore path',asked.indexOf('Replace 1 collection(s)')===0&&!$('sdlg').open&&canon(state)===before);
-      ui.toasts=[];doImport(file('{ not json'));await until(function(){return ui.toasts.length});
+      ui.toasts=[];await doImport(file('{ not json'));
       T('bookmarks: text that starts like JSON but is not still says it is not valid JSON',lastToast()==='That file is not valid JSON. Nothing was changed.');
       setEdit(false);
     });
